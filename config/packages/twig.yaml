@@ -1,0 +1,30 @@
+twig:
+    default_path: '%kernel.project_dir%/templates'
+    
+    # Thème Bootstrap 5 pour les formulaires
+    form_themes: 
+        - 'bootstrap_5_layout.html.twig'
+    
+    # Variables globales disponibles dans tous les templates
+    globals:
+        app_name: '%app.name%'
+        app_version: '%app.version%'
+    
+    # Configuration supplémentaire
+    strict_variables: '%kernel.debug%'
+    
+    # Chemins additionnels (optionnel)
+    paths:
+        '%kernel.project_dir%/templates': ~
+
+when@dev:
+    twig:
+        # Auto-reload en développement
+        auto_reload: true
+
+when@prod:
+    twig:
+        # Optimisations pour la production
+        auto_reload: false
+        optimizations:
+            cache: true

@@ -1,0 +1,196 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Logs d'audit - Admin - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="fas fa-history text-primary"></i> Logs d'audit</h1>
+            <p class="text-muted">Journal des activités système</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimer
+            </button>
+            <a href="{{ path('app_admin_audit_export') }}" class="btn btn-success">
+                <i class="fas fa-file-excel"></i> Exporter CSV
+            </a>
+        </div>
+    </div>
+
+    {# Filtres #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ path('app_admin_audit') }}">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="user" class="form-label">Utilisateur</label>
+                        <input type="text" class="form-control" id="user" name="user" 
+                               placeholder="Email ou nom" value="{{ filters.user ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label for="action" class="form-label">Action</label>
+                        <select class="form-select" id="action" name="action">
+                            <option value="">Toutes</option>
+                            <option value="USER_CREATED" {{ filters.action == 'USER_CREATED' ? 'selected' : '' }}>Création utilisateur</option>
+                            <option value="USER_LOGIN" {{ filters.action == 'USER_LOGIN' ? 'selected' : '' }}>Connexion</option>
+                            <option value="RESERVATION_CREATED" {{ filters.action == 'RESERVATION_CREATED' ? 'selected' : '' }}>Réservation créée</option>
+                            <option value="PAYMENT_PROCESSED" {{ filters.action == 'PAYMENT_PROCESSED' ? 'selected' : '' }}>Paiement traité</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label for="entity" class="form-label">Entité</label>
+                        <select class="form-select" id="entity" name="entity">
+                            <option value="">Toutes</option>
+                            <option value="User" {{ filters.entity == 'User' ? 'selected' : '' }}>Utilisateur</option>
+                            <option value="Parking" {{ filters.entity == 'Parking' ? 'selected' : '' }}>Parking</option>
+                            <option value="Reservation" {{ filters.entity == 'Reservation' ? 'selected' : '' }}>Réservation</option>
+                            <option value="Payment" {{ filters.entity == 'Payment' ? 'selected' : '' }}>Paiement</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label for="startDate" class="form-label">Date début</label>
+                        <input type="date" class="form-control" id="startDate" name="start_date" 
+                               value="{{ filters.start_date ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label for="endDate" class="form-label">Date fin</label>
+                        <input type="date" class="form-control" id="endDate" name="end_date" 
+                               value="{{ filters.end_date ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Liste des logs #}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date/Heure</th>
+                            <th>Utilisateur</th>
+                            <th>Action</th>
+                            <th>Entité</th>
+                            <th>ID Entité</th>
+                            <th>Détails</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if logs is defined and logs|length > 0 %}
+                            {% for log in logs %}
+                                <tr>
+                                    <td>
+                                        <small>{{ log.createdAt|date('d/m/Y H:i:s') }}</small>
+                                    </td>
+                                    <td>
+                                        {% if log.user %}
+                                            <a href="{{ path('app_admin_user_show', {id: log.user.id}) }}">
+                                                {{ log.user.firstName }} {{ log.user.lastName }}
+                                            </a><br>
+                                            <small class="text-muted">{{ log.user.email }}</small>
+                                        {% else %}
+                                            <span class="text-muted">Système</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ log.action starts with 'CREATE' ? 'success' : (log.action starts with 'DELETE' ? 'danger' : 'info') }}">
+                                            {{ log.action }}
+                                        </span>
+                                    </td>
+                                    <td>{{ log.entity }}</td>
+                                    <td><code>{{ log.entityId }}</code></td>
+                                    <td>
+                                        {% if log.metadata %}
+                                            <button class="btn btn-sm btn-outline-secondary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#detailsModal{{ log.id }}">
+                                                <i class="fas fa-eye"></i> Voir
+                                            </button>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ log.ipAddress ?? '-' }}</small>
+                                    </td>
+                                </tr>
+
+                                {# Modal détails #}
+                                {% if log.metadata %}
+                                    <div class="modal fade" id="detailsModal{{ log.id }}" tabindex="-1">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Détails du log</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <pre class="bg-light p-3">{{ log.metadata|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">
+                                    <i class="fas fa-info-circle"></i> Aucun log trouvé
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# Pagination #}
+            {% if totalPages is defined and totalPages > 1 %}
+                <nav class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item {{ currentPage <= 1 ? 'disabled' : '' }}">
+                            <a class="page-link" href="{{ path('app_admin_audit', {page: currentPage - 1}|merge(filters)) }}">
+                                Précédent
+                            </a>
+                        </li>
+                        
+                        {% for page in 1..totalPages %}
+                            <li class="page-item {{ page == currentPage ? 'active' : '' }}">
+                                <a class="page-link" href="{{ path('app_admin_audit', {page: page}|merge(filters)) }}">
+                                    {{ page }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                        
+                        <li class="page-item {{ currentPage >= totalPages ? 'disabled' : '' }}">
+                            <a class="page-link" href="{{ path('app_admin_audit', {page: currentPage + 1}|merge(filters)) }}">
+                                Suivant
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .pagination, .modal { display: none !important; }
+}
+</style>
+{% endblock %}

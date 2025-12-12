@@ -1,0 +1,395 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation #{{ reservation.reservationCode }} - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    {# Breadcrumb #}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_reservation_index') }}">Mes réservations</a></li>
+            <li class="breadcrumb-item active">#{{ reservation.reservationCode }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        {# Main Content #}
+        <div class="col-md-8">
+            {# Header avec statut #}
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h2 class="mb-1">
+                                <i class="fas fa-calendar-check text-primary"></i> 
+                                Réservation #{{ reservation.reservationCode }}
+                            </h2>
+                            <p class="text-muted mb-0">
+                                Créée le {{ reservation.createdAt|date('d/m/Y à H:i') }}
+                            </p>
+                        </div>
+                        {% set statusClass = {
+                            'pending': 'warning',
+                            'confirmed': 'info',
+                            'active': 'success',
+                            'completed': 'secondary',
+                            'cancelled': 'danger'
+                        } %}
+                        <h3>
+                            <span class="badge bg-{{ statusClass[reservation.status] ?? 'secondary' }}">
+                                {% if reservation.status == 'pending' %}En attente
+                                {% elseif reservation.status == 'confirmed' %}Confirmée
+                                {% elseif reservation.status == 'active' %}Active
+                                {% elseif reservation.status == 'completed' %}Terminée
+                                {% elseif reservation.status == 'cancelled' %}Annulée
+                                {% else %}{{ reservation.status }}
+                                {% endif %}
+                            </span>
+                        </h3>
+                    </div>
+
+                    {# Timeline #}
+                    <div class="timeline">
+                        <div class="timeline-item {{ reservation.createdAt ? 'active' : '' }}">
+                            <i class="fas fa-plus-circle"></i>
+                            <div>
+                                <strong>Réservation créée</strong>
+                                {% if reservation.createdAt %}
+                                    <br><small class="text-muted">{{ reservation.createdAt|date('d/m/Y H:i') }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="timeline-item {{ reservation.status in ['confirmed', 'active', 'completed'] ? 'active' : '' }}">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Confirmée et payée</strong>
+                                {% if reservation.payment and reservation.payment.processedAt %}
+                                    <br><small class="text-muted">{{ reservation.payment.processedAt|date('d/m/Y H:i') }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="timeline-item {{ reservation.checkinTime ? 'active' : '' }}">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <div>
+                                <strong>Check-in</strong>
+                                {% if reservation.checkinTime %}
+                                    <br><small class="text-muted">{{ reservation.checkinTime|date('d/m/Y H:i') }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="timeline-item {{ reservation.checkoutTime ? 'active' : '' }}">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <div>
+                                <strong>Check-out</strong>
+                                {% if reservation.checkoutTime %}
+                                    <br><small class="text-muted">{{ reservation.checkoutTime|date('d/m/Y H:i') }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Détails du parking #}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-parking"></i> Détails du parking</h5>
+                </div>
+                <div class="card-body">
+                    <h4 class="text-primary">{{ reservation.parking.name }}</h4>
+                    <p class="mb-2">
+                        <i class="fas fa-map-marker-alt"></i>
+                        {{ reservation.parking.address }}<br>
+                        {{ reservation.parking.postalCode }} {{ reservation.parking.city }}
+                    </p>
+                    <a href="https://www.google.com/maps?q={{ reservation.parking.latitude }},{{ reservation.parking.longitude }}" 
+                       target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-map"></i> Voir sur Google Maps
+                    </a>
+                    
+                    {% if reservation.parkingSpace %}
+                        <hr>
+                        <p class="mb-0">
+                            <strong>Place assignée:</strong> #{{ reservation.parkingSpace.spaceNumber }}
+                            {% if reservation.parkingSpace.isHandicapAccessible %}
+                                <span class="badge bg-info">Accès handicapé</span>
+                            {% endif %}
+                            {% if reservation.parkingSpace.isEVCharging %}
+                                <span class="badge bg-success">Borne électrique</span>
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Détails de réservation #}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Détails de la réservation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Date et heure d'arrivée</h6>
+                            <p class="mb-0">
+                                <i class="fas fa-calendar"></i> {{ reservation.startTime|date('d/m/Y') }}<br>
+                                <i class="fas fa-clock"></i> {{ reservation.startTime|date('H:i') }}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Date et heure de départ</h6>
+                            <p class="mb-0">
+                                <i class="fas fa-calendar"></i> {{ reservation.endTime|date('d/m/Y') }}<br>
+                                <i class="fas fa-clock"></i> {{ reservation.endTime|date('H:i') }}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Durée totale</h6>
+                            <p class="mb-0">
+                                <i class="fas fa-hourglass-half"></i> {{ reservation.durationInHours }} heure(s)
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-muted">Montant total</h6>
+                            <h4 class="text-primary mb-0">{{ reservation.totalPrice }}€</h4>
+                        </div>
+                    </div>
+
+                    {% if reservation.vehicleRegistration or reservation.vehicleType %}
+                        <hr>
+                        <h6 class="text-muted">Informations du véhicule</h6>
+                        {% if reservation.vehicleRegistration %}
+                            <p class="mb-1">
+                                <i class="fas fa-car"></i> Immatriculation: <strong>{{ reservation.vehicleRegistration }}</strong>
+                            </p>
+                        {% endif %}
+                        {% if reservation.vehicleType %}
+                            <p class="mb-0">
+                                <i class="fas fa-info-circle"></i> Type: <strong>{{ reservation.vehicleType }}</strong>
+                            </p>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if reservation.notes %}
+                        <hr>
+                        <h6 class="text-muted">Notes</h6>
+                        <p class="mb-0">{{ reservation.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Paiement #}
+            {% if reservation.payment %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-credit-card"></i> Paiement</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <strong>Transaction ID:</strong><br>
+                                    <code>{{ reservation.payment.transactionId }}</code>
+                                </p>
+                                <p class="mb-2">
+                                    <strong>Méthode:</strong> {{ reservation.payment.paymentMethod }}
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Montant:</strong> {{ reservation.payment.amount }}€
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <strong>Statut:</strong>
+                                    {% if reservation.payment.status == 'completed' %}
+                                        <span class="badge bg-success">Payé</span>
+                                    {% elseif reservation.payment.status == 'pending' %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% elseif reservation.payment.status == 'refunded' %}
+                                        <span class="badge bg-info">Remboursé</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ reservation.payment.status }}</span>
+                                    {% endif %}
+                                </p>
+                                {% if reservation.payment.processedAt %}
+                                    <p class="mb-0">
+                                        <strong>Date:</strong> {{ reservation.payment.processedAt|date('d/m/Y H:i') }}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if reservation.payment.status == 'completed' %}
+                            <hr>
+                            <a href="{{ path('app_payment_invoice', {id: reservation.payment.id}) }}" 
+                               class="btn btn-sm btn-outline-primary" target="_blank">
+                                <i class="fas fa-file-invoice"></i> Télécharger la facture
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            {# Annulation #}
+            {% if reservation.status == 'cancelled' %}
+                <div class="card shadow-sm border-danger mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-times-circle"></i> Réservation annulée</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>Date d'annulation:</strong> {{ reservation.cancelledAt|date('d/m/Y à H:i') }}
+                        </p>
+                        {% if reservation.cancellationReason %}
+                            <p class="mb-0">
+                                <strong>Raison:</strong> {{ reservation.cancellationReason }}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        {# Sidebar - Actions #}
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if reservation.status == 'pending' and not reservation.payment %}
+                            <a href="{{ path('app_payment_new', {reservation: reservation.id}) }}" 
+                               class="btn btn-success">
+                                <i class="fas fa-credit-card"></i> Procéder au paiement
+                            </a>
+                        {% endif %}
+
+                        {% if reservation.status == 'confirmed' %}
+                            <a href="{{ path('app_reservation_checkin', {id: reservation.id}) }}" 
+                               class="btn btn-success">
+                                <i class="fas fa-sign-in-alt"></i> Effectuer le check-in
+                            </a>
+                        {% endif %}
+
+                        {% if reservation.status == 'active' %}
+                            <a href="{{ path('app_reservation_checkout', {id: reservation.id}) }}" 
+                               class="btn btn-warning">
+                                <i class="fas fa-sign-out-alt"></i> Effectuer le check-out
+                            </a>
+                        {% endif %}
+
+                        {% if reservation.status in ['pending', 'confirmed'] %}
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <i class="fas fa-times"></i> Annuler la réservation
+                            </button>
+                        {% endif %}
+
+                        <a href="{{ path('app_reservation_index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour aux réservations
+                        </a>
+
+                        <button onclick="window.print()" class="btn btn-outline-primary">
+                            <i class="fas fa-print"></i> Imprimer
+                        </button>
+                    </div>
+                </div>
+
+                {% if reservation.status in ['confirmed', 'active'] %}
+                    <div class="card-footer bg-light">
+                        <h6 class="mb-2"><i class="fas fa-info-circle"></i> Rappel</h6>
+                        <ul class="small mb-0 ps-3">
+                            <li>Arrivez à l'heure prévue</li>
+                            <li>Gardez votre code de réservation</li>
+                            <li>Respectez les horaires</li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Support #}
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-headset"></i> Besoin d'aide ?</h6>
+                    <p class="small text-muted mb-2">
+                        Notre équipe est disponible 24/7
+                    </p>
+                    <a href="{{ path('app_contact') }}" class="btn btn-sm btn-outline-primary w-100">
+                        <i class="fas fa-envelope"></i> Nous contacter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal d'annulation #}
+{% if reservation.status in ['pending', 'confirmed'] %}
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Annuler la réservation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}">
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Attention:</strong> Cette action est irréversible.
+                    </div>
+                    <div class="mb-3">
+                        <label for="cancelReason" class="form-label">Raison de l'annulation (optionnel)</label>
+                        <textarea class="form-control" id="cancelReason" name="reason" rows="3"
+                                  placeholder="Expliquez pourquoi vous annulez cette réservation..."></textarea>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        {% if reservation.payment and reservation.payment.status == 'completed' %}
+                            <i class="fas fa-info-circle"></i> Un remboursement sera effectué selon nos conditions générales.
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Non, garder la réservation
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        Oui, annuler
+                    </button>
+                </div>
+                <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation') }}">
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+.timeline-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+.timeline-item.active {
+    opacity: 1;
+}
+.timeline-item i {
+    font-size: 1.5rem;
+    margin-right: 15px;
+    color: #6c757d;
+}
+.timeline-item.active i {
+    color: #0d6efd;
+}
+
+@media print {
+    .navbar, footer, .btn, .modal, .sticky-top { display: none !important; }
+}
+</style>
+{% endblock %}

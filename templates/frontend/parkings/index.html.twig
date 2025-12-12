@@ -1,0 +1,215 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Parkings disponibles - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    {# Page Header #}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="fas fa-map-marked-alt text-primary"></i> Parkings disponibles</h1>
+            <p class="text-muted">
+                {% if totalResults is defined %}
+                    {{ totalResults }} parking(s) trouvé(s)
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        {# Filters Sidebar #}
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter"></i> Filtres</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ path('app_parking_index') }}">
+                        {# Ville #}
+                        <div class="mb-3">
+                            <label for="city" class="form-label fw-bold">Ville</label>
+                            <select class="form-select" id="city" name="city">
+                                <option value="">Toutes les villes</option>
+                                {% if cities is defined %}
+                                    {% for cityOption in cities %}
+                                        <option value="{{ cityOption.city }}" {{ filters.city is defined and filters.city == cityOption.city ? 'selected' : '' }}>
+                                            {{ cityOption.city }}
+                                        </option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        {# Prix #}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Prix horaire</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" class="form-control" name="minPrice" placeholder="Min" 
+                                           value="{{ filters.minPrice ?? '' }}" step="0.5">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control" name="maxPrice" placeholder="Max" 
+                                           value="{{ filters.maxPrice ?? '' }}" step="0.5">
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Équipements #}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Équipements</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="hasCamera" name="hasCamera" 
+                                       {{ filters.hasCamera is defined and filters.hasCamera ? 'checked' : '' }}>
+                                <label class="form-check-label" for="hasCamera">
+                                    <i class="fas fa-video"></i> Vidéosurveillance
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="hasEVCharging" name="hasEVCharging"
+                                       {{ filters.hasEVCharging is defined and filters.hasEVCharging ? 'checked' : '' }}>
+                                <label class="form-check-label" for="hasEVCharging">
+                                    <i class="fas fa-charging-station"></i> Borne électrique
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="availableOnly" name="availableOnly"
+                                       {{ filters.availableOnly is defined and filters.availableOnly ? 'checked' : '' }}>
+                                <label class="form-check-label" for="availableOnly">
+                                    <i class="fas fa-check-circle"></i> Disponible maintenant
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                        <a href="{{ path('app_parking_index') }}" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="fas fa-times"></i> Réinitialiser
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {# Parkings List #}
+        <div class="col-md-9">
+            {% if parkings is defined and parkings|length > 0 %}
+                <div class="row g-4">
+                    {% for parking in parkings %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 shadow-sm parking-card">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">
+                                        <i class="fas fa-parking"></i> {{ parking.name }}
+                                    </h5>
+                                    
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-map-marker-alt"></i> {{ parking.address }}<br>
+                                        {{ parking.postalCode }} {{ parking.city }}
+                                    </p>
+
+                                    {# Disponibilité #}
+                                    <div class="mb-2">
+                                        {% set occupancyRate = parking.occupancyRate %}
+                                        {% if parking.availableSpaces > 0 %}
+                                            <span class="badge bg-success">
+                                                {{ parking.availableSpaces }} place(s) disponible(s)
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Complet</span>
+                                        {% endif %}
+                                    </div>
+
+                                    {# Équipements #}
+                                    <div class="mb-3">
+                                        {% if parking.hasCamera %}
+                                            <span class="badge bg-info me-1" title="Vidéosurveillance">
+                                                <i class="fas fa-video"></i>
+                                            </span>
+                                        {% endif %}
+                                        {% if parking.hasEVCharging %}
+                                            <span class="badge bg-success me-1" title="Borne électrique">
+                                                <i class="fas fa-charging-station"></i>
+                                            </span>
+                                        {% endif %}
+                                        {% if parking.hasLighting %}
+                                            <span class="badge bg-warning me-1" title="Éclairage">
+                                                <i class="fas fa-lightbulb"></i>
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    {# Prix #}
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <small class="text-muted">À partir de</small><br>
+                                            <h4 class="text-primary mb-0">{{ parking.hourlyRate }}€<small>/h</small></h4>
+                                        </div>
+                                    </div>
+
+                                    <a href="{{ path('app_parking_show', {id: parking.id}) }}" class="btn btn-primary w-100">
+                                        <i class="fas fa-info-circle"></i> Voir les détails
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Pagination #}
+                {% if totalPages is defined and totalPages > 1 %}
+                    <nav aria-label="Navigation des pages" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item {{ currentPage <= 1 ? 'disabled' : '' }}">
+                                <a class="page-link" href="{{ path('app_parking_index', {page: currentPage - 1}|merge(filters)) }}">
+                                    <i class="fas fa-chevron-left"></i> Précédent
+                                </a>
+                            </li>
+                            
+                            {% for page in 1..totalPages %}
+                                {% if page == currentPage %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page }}</span>
+                                    </li>
+                                {% elseif page <= 3 or page > totalPages - 3 or (page >= currentPage - 1 and page <= currentPage + 1) %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ path('app_parking_index', {page: page}|merge(filters)) }}">
+                                            {{ page }}
+                                        </a>
+                                    </li>
+                                {% elseif page == currentPage - 2 or page == currentPage + 2 %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            <li class="page-item {{ currentPage >= totalPages ? 'disabled' : '' }}">
+                                <a class="page-link" href="{{ path('app_parking_index', {page: currentPage + 1}|merge(filters)) }}">
+                                    Suivant <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Aucun parking ne correspond à vos critères de recherche.
+                    <a href="{{ path('app_parking_index') }}" class="alert-link">Réinitialiser les filtres</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.parking-card {
+    transition: transform 0.2s;
+}
+.parking-card:hover {
+    transform: translateY(-5px);
+}
+</style>
+{% endblock %}

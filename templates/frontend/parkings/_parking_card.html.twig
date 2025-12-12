@@ -1,0 +1,54 @@
+<div class="card h-100 shadow-sm parking-card">
+    <div class="card-body">
+        <h5 class="card-title text-primary">
+            <i class="fas fa-parking"></i> {{ parking.name }}
+        </h5>
+        
+        <p class="text-muted mb-2">
+            <i class="fas fa-map-marker-alt"></i> {{ parking.address }}<br>
+            {{ parking.postalCode }} {{ parking.city }}
+        </p>
+
+        {# Disponibilité #}
+        <div class="mb-2">
+            {% if parking.availableSpaces > 0 %}
+                <span class="badge bg-success">
+                    {{ parking.availableSpaces }} place(s) disponible(s)
+                </span>
+            {% else %}
+                <span class="badge bg-danger">Complet</span>
+            {% endif %}
+        </div>
+
+        {# Équipements #}
+        <div class="mb-3">
+            {% if parking.hasCamera %}
+                <span class="badge bg-info me-1" title="Vidéosurveillance">
+                    <i class="fas fa-video"></i>
+                </span>
+            {% endif %}
+            {% if parking.hasEVCharging %}
+                <span class="badge bg-success me-1" title="Borne électrique">
+                    <i class="fas fa-charging-station"></i>
+                </span>
+            {% endif %}
+            {% if parking.hasLighting %}
+                <span class="badge bg-warning me-1" title="Éclairage">
+                    <i class="fas fa-lightbulb"></i>
+                </span>
+            {% endif %}
+        </div>
+
+        {# Prix #}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <small class="text-muted">À partir de</small><br>
+                <h4 class="text-primary mb-0">{{ parking.hourlyRate }}€<small>/h</small></h4>
+            </div>
+        </div>
+
+        <a href="{{ path('app_parking_show', {id: parking.id}) }}" class="btn btn-primary w-100">
+            <i class="fas fa-info-circle"></i> Voir les détails
+        </a>
+    </div>
+</div>

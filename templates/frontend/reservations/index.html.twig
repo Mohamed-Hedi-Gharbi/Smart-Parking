@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Réservations - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    {# Page Header #}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="fas fa-calendar-check text-primary"></i> Mes Réservations</h1>
+            <p class="text-muted">Gérez toutes vos réservations de parking</p>
+        </div>
+        <a href="{{ path('app_parking_index') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouvelle réservation
+        </a>
+    </div>
+
+    {# Tabs #}
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button">
+                <i class="fas fa-clock"></i> En cours ({{ activeCount ?? 0 }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+                <i class="fas fa-calendar-alt"></i> À venir ({{ upcomingCount ?? 0 }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button">
+                <i class="fas fa-history"></i> Historique
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button">
+                <i class="fas fa-times-circle"></i> Annulées
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        {# Active Reservations #}
+        <div class="tab-pane fade show active" id="active" role="tabpanel">
+            {% if activeReservations is defined and activeReservations|length > 0 %}
+                {% for reservation in activeReservations %}
+                    {{ include('frontend/reservations/_reservation_card.html.twig', {
+                        reservation: reservation,
+                        showActions: true
+                    }) }}
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Vous n'avez aucune réservation en cours.
+                    <a href="{{ path('app_parking_index') }}" class="alert-link">Trouver un parking</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {# Upcoming Reservations #}
+        <div class="tab-pane fade" id="upcoming" role="tabpanel">
+            {% if upcomingReservations is defined and upcomingReservations|length > 0 %}
+                {% for reservation in upcomingReservations %}
+                    {{ include('frontend/reservations/_reservation_card.html.twig', {
+                        reservation: reservation,
+                        showActions: true
+                    }) }}
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Vous n'avez aucune réservation à venir.
+                </div>
+            {% endif %}
+        </div>
+
+        {# Past Reservations #}
+        <div class="tab-pane fade" id="past" role="tabpanel">
+            {% if pastReservations is defined and pastReservations|length > 0 %}
+                {% for reservation in pastReservations %}
+                    {{ include('frontend/reservations/_reservation_card.html.twig', {
+                        reservation: reservation,
+                        showActions: false
+                    }) }}
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Vous n'avez aucun historique de réservation.
+                </div>
+            {% endif %}
+        </div>
+
+        {# Cancelled Reservations #}
+        <div class="tab-pane fade" id="cancelled" role="tabpanel">
+            {% if cancelledReservations is defined and cancelledReservations|length > 0 %}
+                {% for reservation in cancelledReservations %}
+                    {{ include('frontend/reservations/_reservation_card.html.twig', {
+                        reservation: reservation,
+                        showActions: false
+                    }) }}
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    Vous n'avez aucune réservation annulée.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

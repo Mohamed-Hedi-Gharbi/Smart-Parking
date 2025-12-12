@@ -1,0 +1,283 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Réservation - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    {# Breadcrumb #}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_parking_index') }}">Parkings</a></li>
+            {% if parking is defined %}
+                <li class="breadcrumb-item"><a href="{{ path('app_parking_show', {id: parking.id}) }}">{{ parking.name }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">Réservation</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        {# Formulaire de réservation #}
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-plus"></i> Nouvelle Réservation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ path('app_reservation_create') }}" id="reservationForm">
+                        {# Sélection du parking #}
+                        <div class="mb-4">
+                            <label for="parking" class="form-label fw-bold">
+                                <i class="fas fa-parking"></i> Parking *
+                            </label>
+                            <select class="form-select form-select-lg" id="parking" name="parking_id" required>
+                                {% if parking is defined %}
+                                    <option value="{{ parking.id }}" selected>
+                                        {{ parking.name }} - {{ parking.city }}
+                                    </option>
+                                {% else %}
+                                    <option value="">Sélectionnez un parking</option>
+                                    {% if parkings is defined %}
+                                        {% for parkingOption in parkings %}
+                                            <option value="{{ parkingOption.id }}" 
+                                                    data-hourly-rate="{{ parkingOption.hourlyRate }}"
+                                                    data-available="{{ parkingOption.availableSpaces }}">
+                                                {{ parkingOption.name }} - {{ parkingOption.city }} 
+                                                ({{ parkingOption.availableSpaces }} places disponibles)
+                                            </option>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        {# Dates et heures #}
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="startTime" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt"></i> Date et heure d'arrivée *
+                                </label>
+                                <input type="datetime-local" 
+                                       class="form-control form-control-lg" 
+                                       id="startTime" 
+                                       name="start_time" 
+                                       min="{{ "now"|date('Y-m-d\\TH:i') }}"
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="endTime" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt"></i> Date et heure de départ *
+                                </label>
+                                <input type="datetime-local" 
+                                       class="form-control form-control-lg" 
+                                       id="endTime" 
+                                       name="end_time" 
+                                       min="{{ "now"|date('Y-m-d\\TH:i') }}"
+                                       required>
+                            </div>
+                        </div>
+
+                        {# Durée estimée #}
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i>
+                            Durée estimée: <strong id="duration">-</strong>
+                        </div>
+
+                        {# Informations véhicule #}
+                        <h5 class="mb-3"><i class="fas fa-car"></i> Informations du véhicule</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="vehicleRegistration" class="form-label">
+                                    Immatriculation
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="vehicleRegistration" 
+                                       name="vehicle_registration" 
+                                       placeholder="AB-123-CD"
+                                       maxlength="50">
+                                <small class="text-muted">Optionnel mais recommandé</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="vehicleType" class="form-label">
+                                    Type de véhicule
+                                </label>
+                                <select class="form-select" id="vehicleType" name="vehicle_type">
+                                    <option value="">Sélectionner</option>
+                                    <option value="car">Voiture</option>
+                                    <option value="motorcycle">Moto</option>
+                                    <option value="van">Camionnette</option>
+                                    <option value="suv">SUV</option>
+                                    <option value="electric">Véhicule électrique</option>
+                                    <option value="utility">Utilitaire</option>
+                                    <option value="other">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        {# Notes #}
+                        <div class="mb-4">
+                            <label for="notes" class="form-label">
+                                <i class="fas fa-sticky-note"></i> Notes / Demandes spéciales
+                            </label>
+                            <textarea class="form-control" 
+                                      id="notes" 
+                                      name="notes" 
+                                      rows="3" 
+                                      maxlength="500"
+                                      placeholder="Informations supplémentaires, demandes particulières..."></textarea>
+                            <small class="text-muted">Maximum 500 caractères</small>
+                        </div>
+
+                        {# CSRF Token #}
+                        <input type="hidden" name="_token" value="{{ csrf_token('reservation') }}">
+
+                        {# Boutons #}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Confirmer la réservation
+                            </button>
+                            <a href="{{ parking is defined ? path('app_parking_show', {id: parking.id}) : path('app_parking_index') }}" 
+                               class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {# Résumé #}
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Résumé</h5>
+                </div>
+                <div class="card-body">
+                    {% if parking is defined %}
+                        {# Parking sélectionné #}
+                        <h6 class="text-primary">{{ parking.name }}</h6>
+                        <p class="text-muted small mb-3">
+                            <i class="fas fa-map-marker-alt"></i> {{ parking.address }}, {{ parking.city }}
+                        </p>
+
+                        {# Tarif #}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Tarif horaire:</span>
+                                <strong id="hourlyRate">{{ parking.hourlyRate }}€/h</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Durée:</span>
+                                <strong id="summaryDuration">-</strong>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <strong>Total estimé:</strong>
+                                <h4 class="text-primary mb-0" id="totalPrice">-</h4>
+                            </div>
+                        </div>
+
+                        {# Équipements #}
+                        <div class="mb-3">
+                            <h6>Équipements inclus</h6>
+                            <ul class="list-unstyled small">
+                                {% if parking.hasCamera %}
+                                    <li><i class="fas fa-check text-success"></i> Vidéosurveillance</li>
+                                {% endif %}
+                                {% if parking.hasLighting %}
+                                    <li><i class="fas fa-check text-success"></i> Éclairage</li>
+                                {% endif %}
+                                {% if parking.hasEVCharging %}
+                                    <li><i class="fas fa-check text-success"></i> Borne électrique</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">
+                            <i class="fas fa-info-circle"></i><br>
+                            Sélectionnez un parking pour voir le résumé
+                        </p>
+                    {% endif %}
+
+                    {# Info importante #}
+                    <div class="alert alert-warning small mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Important:</strong> Vous devrez procéder au paiement après la confirmation de la réservation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startTimeInput = document.getElementById('startTime');
+    const endTimeInput = document.getElementById('endTime');
+    const parkingSelect = document.getElementById('parking');
+    const durationDisplay = document.getElementById('duration');
+    const summaryDuration = document.getElementById('summaryDuration');
+    const totalPriceDisplay = document.getElementById('totalPrice');
+    
+    function calculateDuration() {
+        const startTime = new Date(startTimeInput.value);
+        const endTime = new Date(endTimeInput.value);
+        
+        if (startTime && endTime && endTime > startTime) {
+            const diffMs = endTime - startTime;
+            const diffHours = Math.ceil(diffMs / (1000 * 60 * 60));
+            
+            durationDisplay.textContent = diffHours + ' heure(s)';
+            summaryDuration.textContent = diffHours + ' heure(s)';
+            
+            // Calculer le prix
+            const selectedOption = parkingSelect.options[parkingSelect.selectedIndex];
+            const hourlyRate = parseFloat(selectedOption.getAttribute('data-hourly-rate') || 0);
+            const totalPrice = (diffHours * hourlyRate).toFixed(2);
+            
+            totalPriceDisplay.textContent = totalPrice + '€';
+        } else {
+            durationDisplay.textContent = '-';
+            summaryDuration.textContent = '-';
+            totalPriceDisplay.textContent = '-';
+        }
+    }
+    
+    startTimeInput.addEventListener('change', calculateDuration);
+    endTimeInput.addEventListener('change', calculateDuration);
+    parkingSelect.addEventListener('change', calculateDuration);
+    
+    // Validation du formulaire
+    document.getElementById('reservationForm').addEventListener('submit', function(e) {
+        const startTime = new Date(startTimeInput.value);
+        const endTime = new Date(endTimeInput.value);
+        
+        if (endTime <= startTime) {
+            e.preventDefault();
+            alert('La date de départ doit être après la date d\'arrivée');
+            return false;
+        }
+        
+        const diffMs = endTime - startTime;
+        const diffHours = diffMs / (1000 * 60 * 60);
+        
+        if (diffHours < 1) {
+            e.preventDefault();
+            alert('La durée minimale de réservation est d\'1 heure');
+            return false;
+        }
+        
+        if (diffHours > 720) { // 30 jours
+            e.preventDefault();
+            alert('La durée maximale de réservation est de 30 jours');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmation de réservation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .reservation-card {
+            background: white;
+            border: 2px solid #0d6efd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .label {
+            color: #6c757d;
+            font-weight: normal;
+        }
+        .value {
+            font-weight: bold;
+            text-align: right;
+        }
+        .qr-code {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 5px;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Réservation Confirmée</h1>
+        <p>Smart Parking</p>
+    </div>
+    
+    <div class="content">
+        <h2>Bonjour {{ reservation.user.firstName }},</h2>
+        
+        <p>Votre réservation a été confirmée avec succès ! Voici les détails :</p>
+        
+        <div class="reservation-card">
+            <h3 style="margin-top: 0; color: #0d6efd;">📋 Détails de la réservation</h3>
+            
+            <div class="detail-row">
+                <span class="label">Code de réservation</span>
+                <span class="value" style="color: #0d6efd; font-size: 18px;">{{ reservation.reservationCode }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Parking</span>
+                <span class="value">{{ reservation.parking.name }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Adresse</span>
+                <span class="value">{{ reservation.parking.address }}, {{ reservation.parking.city }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Date d'arrivée</span>
+                <span class="value">{{ reservation.startTime|date('d/m/Y à H:i') }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Date de départ</span>
+                <span class="value">{{ reservation.endTime|date('d/m/Y à H:i') }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Durée</span>
+                <span class="value">{{ reservation.durationInHours }} heure(s)</span>
+            </div>
+            
+            {% if reservation.parkingSpace %}
+            <div class="detail-row">
+                <span class="label">Place assignée</span>
+                <span class="value">#{{ reservation.parkingSpace.spaceNumber }}</span>
+            </div>
+            {% endif %}
+            
+            {% if reservation.vehicleRegistration %}
+            <div class="detail-row">
+                <span class="label">Véhicule</span>
+                <span class="value">{{ reservation.vehicleRegistration }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="detail-row" style="border-top: 2px solid #0d6efd; margin-top: 10px; padding-top: 15px;">
+                <span class="label" style="font-size: 18px; color: #333;">Total payé</span>
+                <span class="value" style="font-size: 24px; color: #28a745;">{{ reservation.totalPrice }}€</span>
+            </div>
+        </div>
+        
+        <div class="qr-code">
+            <p><strong>Code QR de votre réservation</strong></p>
+            <img src="{{ qrCodeUrl }}" alt="QR Code" style="max-width: 200px;">
+            <p style="font-size: 12px; color: #6c757d;">Présentez ce code lors de votre arrivée</p>
+        </div>
+        
+        <center>
+            <a href="{{ url('app_reservation_show', {id: reservation.id}) }}" class="button">
+                📱 Voir ma réservation
+            </a>
+            <a href="https://www.google.com/maps?q={{ reservation.parking.latitude }},{{ reservation.parking.longitude }}" class="button" style="background-color: #0d6efd;">
+                🗺️ Itinéraire GPS
+            </a>
+        </center>
+        
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid #dee2e6;">
+        
+        <h3>📌 Informations importantes</h3>
+        <ul>
+            <li><strong>Arrivée :</strong> Présentez votre code de réservation à l'entrée</li>
+            <li><strong>Accès :</strong> {{ reservation.parking.hasCamera ? '🎥 Parking surveillé par caméra' : '' }} {{ reservation.parking.hasLighting ? '💡 Éclairage disponible' : '' }}</li>
+            <li><strong>Horaires :</strong> Le parking est ouvert de {{ reservation.parking.openingTime|date('H:i') }} à {{ reservation.parking.closingTime|date('H:i') }}</li>
+            <li><strong>Annulation :</strong> Possible jusqu'à 24h avant votre arrivée</li>
+        </ul>
+        
+        <div style="background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 5px; padding: 15px; margin: 20px 0;">
+            <strong>💡 Conseil :</strong> Ajoutez cette réservation à votre calendrier pour ne pas l'oublier !
+        </div>
+        
+        <p>Besoin d'aide ? Contactez notre support : <a href="mailto:support@smartparking.com">support@smartparking.com</a></p>
+        
+        <p>Bon stationnement ! 🚗</p>
+    </div>
+    
+    <div class="footer">
+        <p>© {{ "now"|date("Y") }} Smart Parking. Tous droits réservés.</p>
+        <p>
+            <a href="{{ url('app_contact') }}" style="color: #6c757d;">Contact</a> |
+            <a href="{{ url('app_terms') }}" style="color: #6c757d;">CGU</a> |
+            <a href="{{ url('app_privacy') }}" style="color: #6c757d;">Confidentialité</a>
+        </p>
+    </div>
+</body>
+</html>

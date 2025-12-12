@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="row">
+        {# Sidebar #}
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h5>{{ app.user.firstName }} {{ app.user.lastName }}</h5>
+                    <p class="text-muted small mb-3">{{ app.user.email }}</p>
+                    <span class="badge bg-{{ app.user.emailVerified ? 'success' : 'warning' }}">
+                        <i class="fas fa-{{ app.user.emailVerified ? 'check' : 'clock' }}"></i>
+                        {{ app.user.emailVerified ? 'Vérifié' : 'Non vérifié' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="list-group shadow-sm">
+                <a href="{{ path('app_user_profile') }}" class="list-group-item list-group-item-action active">
+                    <i class="fas fa-user"></i> Profil
+                </a>
+                <a href="{{ path('app_user_settings') }}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-cog"></i> Paramètres
+                </a>
+                <a href="{{ path('app_reservation_index') }}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-calendar-check"></i> Mes réservations
+                </a>
+                <a href="{{ path('app_payment_index') }}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-credit-card"></i> Mes paiements
+                </a>
+                <a href="{{ path('app_user_security') }}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-shield-alt"></i> Sécurité
+                </a>
+            </div>
+        </div>
+
+        {# Main Content #}
+        <div class="col-md-9">
+            {# Informations personnelles #}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Informations personnelles</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ path('app_user_profile_update') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">Prénom</label>
+                                <input type="text" class="form-control" id="firstName" name="firstName" 
+                                       value="{{ app.user.firstName }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Nom</label>
+                                <input type="text" class="form-control" id="lastName" name="lastName" 
+                                       value="{{ app.user.lastName }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ app.user.email }}" required>
+                            {% if not app.user.emailVerified %}
+                                <small class="text-warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Email non vérifié. 
+                                    <a href="{{ path('app_resend_verification') }}">Renvoyer l'email de vérification</a>
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Téléphone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ app.user.phone }}" placeholder="+33 6 12 34 56 78">
+                        </div>
+
+                        <input type="hidden" name="_token" value="{{ csrf_token('profile_update') }}">
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer les modifications
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {# Statistiques #}
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                            <h3 class="mb-0">{{ stats.totalReservations ?? 0 }}</h3>
+                            <p class="text-muted mb-0">Réservations</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-euro-sign fa-2x text-success mb-2"></i>
+                            <h3 class="mb-0">{{ stats.totalSpent ?? 0 }}€</h3>
+                            <p class="text-muted mb-0">Dépensé</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                            <h3 class="mb-0">{{ stats.totalHours ?? 0 }}h</h3>
+                            <p class="text-muted mb-0">Heures totales</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Activité récente #}
+            {% if recentActivity is defined and recentActivity|length > 0 %}
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Activité récente</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            {% for activity in recentActivity %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-{{ activity.icon ?? 'circle' }} text-primary me-2"></i>
+                                        <strong>{{ activity.title }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ activity.description }}</small>
+                                    </div>
+                                    <small class="text-muted">{{ activity.date|date('d/m/Y H:i') }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

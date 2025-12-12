@@ -1,0 +1,139 @@
+# config/services.yaml
+
+# ========================================
+# PARAMETERS
+# ========================================
+parameters:
+    app.name: 'Smart Parking'
+    app.version: '1.0.0'
+    app.upload_directory: '%kernel.project_dir%/public/uploads'
+    locale: 'fr'
+
+# ========================================
+# SERVICES
+# ========================================
+services:
+    # Configuration par défaut pour les services
+    _defaults:
+        autowire: true      # Injection automatique des dépendances
+        autoconfigure: true # Enregistrement automatique des services
+        bind:
+            string $appName: '%app.name%'
+            string $uploadDirectory: '%app.upload_directory%'
+
+    # Rendre disponible toutes les classes dans src/
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # ========================================
+    # CONTROLLERS
+    # ========================================
+    
+    # Controllers Frontend
+    App\Controller\Frontend\:
+        resource: '../src/Controller/Frontend/'
+        tags: ['controller.service_arguments']
+
+    # Controllers Admin
+    App\Controller\Admin\:
+        resource: '../src/Controller/Admin/'
+        tags: ['controller.service_arguments']
+
+    # Controllers Security
+    App\Controller\Security\:
+        resource: '../src/Controller/Security/'
+        tags: ['controller.service_arguments']
+
+    # ========================================
+    # REPOSITORIES
+    # ========================================
+    App\Repository\:
+        resource: '../src/Repository/'
+        tags: ['doctrine.repository_service']
+
+    # ========================================
+    # SERVICES - Déclarations explicites
+    # ========================================
+    
+    # AuditService
+    App\Service\AuditService:
+        arguments:
+            $auditLogRepository: '@App\Repository\AuditLogRepository'
+            $entityManager: '@doctrine.orm.entity_manager'
+            $logger: '@logger'
+
+    # AuthService
+    App\Service\AuthService:
+        arguments:
+            $userRepository: '@App\Repository\UserRepository'
+            $passwordHasher: '@security.user_password_hasher'
+            $entityManager: '@doctrine.orm.entity_manager'
+            $logger: '@logger'
+            $appName: '%app.name%'
+
+    # NotificationService
+    App\Service\NotificationService:
+        arguments:
+            $notificationRepository: '@App\Repository\NotificationRepository'
+            $entityManager: '@doctrine.orm.entity_manager'
+            $logger: '@logger'
+
+    # PaymentService
+    App\Service\PaymentService:
+        arguments:
+            $paymentRepository: '@App\Repository\PaymentRepository'
+            $entityManager: '@doctrine.orm.entity_manager'
+            $logger: '@logger'
+            $notificationService: '@App\Service\NotificationService'
+            $auditService: '@App\Service\AuditService'
+
+    # ReservationService
+    App\Service\ReservationService:
+        arguments:
+            $reservationRepository: '@App\Repository\ReservationRepository'
+            $parkingSpaceRepository: '@App\Repository\ParkingSpaceRepository'
+            $entityManager: '@doctrine.orm.entity_manager'
+            $logger: '@logger'
+            $notificationService: '@App\Service\NotificationService'
+
+    # ========================================
+    # FORM TYPES
+    # ========================================
+    App\Form\:
+        resource: '../src/Form/'
+        tags: ['form.type']
+
+    # ========================================
+    # EVENT LISTENERS (si vous en créez)
+    # ========================================
+    # App\EventListener\ExceptionListener:
+    #     tags:
+    #         - { name: kernel.event_listener, event: kernel.exception }
+
+    # ========================================
+    # ALIASES (optionnel)
+    # ========================================
+    # Créer des alias pour un accès plus simple
+    audit.service:
+        alias: App\Service\AuditService
+        public: true
+
+    auth.service:
+        alias: App\Service\AuthService
+        public: true
+
+    notification.service:
+        alias: App\Service\NotificationService
+        public: true
+
+    payment.service:
+        alias: App\Service\PaymentService
+        public: true
+
+    reservation.service:
+        alias: App\Service\ReservationService
+        public: true

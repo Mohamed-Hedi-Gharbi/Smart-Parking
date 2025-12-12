@@ -1,0 +1,232 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parking.name }} - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    {# Breadcrumb #}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_parking_index') }}">Parkings</a></li>
+            <li class="breadcrumb-item active">{{ parking.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        {# Main Content #}
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h1 class="card-title">
+                        <i class="fas fa-parking text-primary"></i> {{ parking.name }}
+                    </h1>
+                    
+                    {# Status Badge #}
+                    {% if parking.isActive %}
+                        <span class="badge bg-success mb-3">
+                            <i class="fas fa-check-circle"></i> Actif
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger mb-3">
+                            <i class="fas fa-times-circle"></i> Inactif
+                        </span>
+                    {% endif %}
+
+                    {# Description #}
+                    {% if parking.description %}
+                        <p class="lead text-muted">{{ parking.description }}</p>
+                    {% endif %}
+
+                    <hr>
+
+                    {# Localisation #}
+                    <h4><i class="fas fa-map-marker-alt text-primary"></i> Localisation</h4>
+                    <p class="mb-3">
+                        <strong>{{ parking.address }}</strong><br>
+                        {{ parking.postalCode }} {{ parking.city }}<br>
+                        <a href="https://www.google.com/maps?q={{ parking.latitude }},{{ parking.longitude }}" 
+                           target="_blank" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="fas fa-map"></i> Voir sur Google Maps
+                        </a>
+                    </p>
+
+                    {# Horaires #}
+                    <h4><i class="fas fa-clock text-primary"></i> Horaires</h4>
+                    <p class="mb-3">
+                        Ouvert de <strong>{{ parking.openingTime|date('H:i') }}</strong> 
+                        à <strong>{{ parking.closingTime|date('H:i') }}</strong>
+                    </p>
+
+                    {# Tarifs #}
+                    <h4><i class="fas fa-euro-sign text-primary"></i> Tarifs</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Tarif horaire</h6>
+                                    <h3 class="text-primary">{{ parking.hourlyRate }}€</h3>
+                                </div>
+                            </div>
+                        </div>
+                        {% if parking.dailyRate %}
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-muted">Tarif journalier</h6>
+                                        <h3 class="text-primary">{{ parking.dailyRate }}€</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if parking.monthlyRate %}
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-muted">Tarif mensuel</h6>
+                                        <h3 class="text-primary">{{ parking.monthlyRate }}€</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# Équipements #}
+                    <h4><i class="fas fa-cogs text-primary"></i> Équipements et services</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <i class="fas fa-video {{ parking.hasCamera ? 'text-success' : 'text-muted' }}"></i>
+                            Vidéosurveillance
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-lightbulb {{ parking.hasLighting ? 'text-success' : 'text-muted' }}"></i>
+                            Éclairage
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-charging-station {{ parking.hasEVCharging ? 'text-success' : 'text-muted' }}"></i>
+                            Bornes électriques
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Sidebar - Réservation #}
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Réservation</h5>
+                </div>
+                <div class="card-body">
+                    {# Disponibilité #}
+                    <div class="mb-3">
+                        <h6>Disponibilité</h6>
+                        {% set occupancyRate = parking.occupancyRate|number_format(0) %}
+                        <div class="progress mb-2" style="height: 25px;">
+                            <div class="progress-bar {{ occupancyRate > 80 ? 'bg-danger' : (occupancyRate > 50 ? 'bg-warning' : 'bg-success') }}" 
+                                 style="width: {{ occupancyRate }}%">
+                                {{ occupancyRate }}% occupé
+                            </div>
+                        </div>
+                        <p class="mb-0">
+                            <strong class="text-{{ parking.availableSpaces > 0 ? 'success' : 'danger' }}">
+                                {{ parking.availableSpaces }} / {{ parking.totalSpaces }} places disponibles
+                            </strong>
+                        </p>
+                    </div>
+
+                    {# Stats supplémentaires #}
+                    {% if totalSpaces is defined %}
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i> Statistiques:
+                            </small>
+                            <ul class="list-unstyled small">
+                                {% if handicapSpaces is defined and handicapSpaces > 0 %}
+                                    <li><i class="fas fa-wheelchair"></i> {{ handicapSpaces }} places handicapés</li>
+                                {% endif %}
+                                {% if evSpaces is defined and evSpaces > 0 %}
+                                    <li><i class="fas fa-charging-station"></i> {{ evSpaces }} places avec borne</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <hr>
+
+                    {# Bouton de réservation #}
+                    {% if parking.availableSpaces > 0 %}
+                        {% if is_granted('ROLE_USER') %}
+                            <a href="{{ path('app_reservation_new', {parking: parking.id}) }}" 
+                               class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-calendar-plus"></i> Réserver maintenant
+                            </a>
+                        {% else %}
+                            <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-sign-in-alt"></i> Se connecter pour réserver
+                            </a>
+                            <p class="text-center text-muted mt-2 mb-0">
+                                <small>
+                                    Pas de compte ? 
+                                    <a href="{{ path('app_register') }}">S'inscrire</a>
+                                </small>
+                            </p>
+                        {% endif %}
+                    {% else %}
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="fas fa-times-circle"></i> Complet
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Contact #}
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-question-circle text-primary"></i> Besoin d'aide ?
+                    </h6>
+                    <p class="card-text small">
+                        Contactez notre service client pour toute question sur ce parking.
+                    </p>
+                    <a href="{{ path('app_contact') }}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-envelope"></i> Nous contacter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Carte (optionnel si vous avez une API maps) #}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-map text-primary"></i> Plan d'accès</h5>
+                </div>
+                <div class="card-body">
+                    <div id="map" style="height: 400px; background-color: #e9ecef; display: flex; align-items: center; justify-content: center;">
+                        <div class="text-center">
+                            <i class="fas fa-map-marked-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">
+                                Coordonnées GPS: {{ parking.latitude }}, {{ parking.longitude }}
+                            </p>
+                            <a href="https://www.google.com/maps?q={{ parking.latitude }},{{ parking.longitude }}" 
+                               target="_blank" class="btn btn-primary">
+                                <i class="fas fa-external-link-alt"></i> Ouvrir dans Google Maps
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Ici vous pouvez ajouter Google Maps API ou Leaflet pour afficher la carte
+    console.log('Parking coordinates:', {{ parking.latitude }}, {{ parking.longitude }});
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- En-tête -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Mon Profil</h1>
+            <p class="text-gray-600">Gérez vos informations personnelles</p>
+        </div>
+
+        <!-- Messages flash -->
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }} mb-4 p-4 rounded-lg bg-{{ label == 'success' ? 'green' : 'red' }}-100 border border-{{ label == 'success' ? 'green' : 'red' }}-400 text-{{ label == 'success' ? 'green' : 'red' }}-700">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Menu latéral -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-24 h-24 bg-blue-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-3xl font-bold">
+                            {{ user.firstName|slice(0, 1) }}{{ user.lastName|slice(0, 1) }}
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">{{ user.firstName }} {{ user.lastName }}</h2>
+                        <p class="text-gray-600 text-sm">{{ user.email }}</p>
+                    </div>
+
+                    <nav class="space-y-2">
+                        <a href="/profile" class="block px-4 py-2 text-blue-600 bg-blue-50 rounded-lg font-medium">
+                            👤 Informations personnelles
+                        </a>
+                        <a href="/profile/edit" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                            ✏️ Modifier le profil
+                        </a>
+                        <a href="/profile/change-password" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                            🔒 Changer le mot de passe
+                        </a>
+                        <a href="/profile/settings" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                            ⚙️ Paramètres
+                        </a>
+                        <a href="/reservations" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                            📋 Mes réservations
+                        </a>
+                        <a href="/payments" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                            💳 Mes paiements
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Contenu principal -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Informations personnelles</h2>
+
+                    <div class="space-y-4">
+                        <!-- Email -->
+                        <div class="border-b border-gray-200 pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Email</label>
+                            <p class="text-lg text-gray-800">{{ user.email }}</p>
+                            {% if user.emailVerified %}
+                                <span class="inline-block mt-1 px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">
+                                    ✓ Vérifié
+                                </span>
+                            {% else %}
+                                <span class="inline-block mt-1 px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">
+                                    ⚠ Non vérifié
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Prénom -->
+                        <div class="border-b border-gray-200 pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Prénom</label>
+                            <p class="text-lg text-gray-800">{{ user.firstName }}</p>
+                        </div>
+
+                        <!-- Nom -->
+                        <div class="border-b border-gray-200 pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Nom</label>
+                            <p class="text-lg text-gray-800">{{ user.lastName }}</p>
+                        </div>
+
+                        <!-- Téléphone -->
+                        <div class="border-b border-gray-200 pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Téléphone</label>
+                            <p class="text-lg text-gray-800">{{ user.phone ?? 'Non renseigné' }}</p>
+                        </div>
+
+                        <!-- Date d'inscription -->
+                        <div class="border-b border-gray-200 pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Membre depuis</label>
+                            <p class="text-lg text-gray-800">{{ user.createdAt|date('d/m/Y') }}</p>
+                        </div>
+
+                        <!-- Dernière connexion -->
+                        {% if user.lastLoginAt %}
+                        <div class="border-b border-gray-200 pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Dernière connexion</label>
+                            <p class="text-lg text-gray-800">{{ user.lastLoginAt|date('d/m/Y à H:i') }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Statut du compte -->
+                        <div class="pb-4">
+                            <label class="text-sm text-gray-500 uppercase">Statut du compte</label>
+                            <p class="text-lg">
+                                {% if user.isActive %}
+                                    <span class="text-green-600 font-semibold">✓ Actif</span>
+                                {% else %}
+                                    <span class="text-red-600 font-semibold">✗ Inactif</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-8 flex gap-4">
+                        <a href="/profile/edit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg text-center transition">
+                            Modifier mes informations
+                        </a>
+                        <a href="/profile/change-password" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg text-center transition">
+                            Changer le mot de passe
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                        <p class="text-3xl font-bold text-blue-600">0</p>
+                        <p class="text-gray-600 text-sm">Réservations totales</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                        <p class="text-3xl font-bold text-green-600">0</p>
+                        <p class="text-gray-600 text-sm">Parkings favoris</p>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="bg-red-50 border border-red-200 rounded-lg p-6 mt-6">
+                    <h3 class="text-lg font-bold text-red-800 mb-2">Zone de danger</h3>
+                    <p class="text-red-700 text-sm mb-4">Une fois désactivé, votre compte ne sera plus accessible.</p>
+                    <a href="/profile/deactivate" class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition">
+                        Désactiver mon compte
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

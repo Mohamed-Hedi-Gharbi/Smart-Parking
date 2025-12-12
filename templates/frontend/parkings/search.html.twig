@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche de parkings - Smart Parking{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="mb-4">
+        <i class="fas fa-search text-primary"></i> Recherche avancée
+    </h1>
+
+    {# Formulaire de recherche avancée #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ path('app_parking_search') }}">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="city" class="form-label">Ville</label>
+                        <input type="text" class="form-control" id="city" name="city" 
+                               placeholder="Paris, Lyon..." value="{{ query.city ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="startDate" class="form-label">Date d'arrivée</label>
+                        <input type="datetime-local" class="form-control" id="startDate" name="start_date" 
+                               value="{{ query.start_date ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="endDate" class="form-label">Date de départ</label>
+                        <input type="datetime-local" class="form-control" id="endDate" name="end_date" 
+                               value="{{ query.end_date ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="radius" class="form-label">Rayon (km)</label>
+                        <select class="form-select" id="radius" name="radius">
+                            <option value="1" {{ query.radius == 1 ? 'selected' : '' }}>1 km</option>
+                            <option value="5" {{ query.radius == 5 ? 'selected' : '' }}>5 km</option>
+                            <option value="10" {{ query.radius == 10 ? 'selected' : '' }}>10 km</option>
+                            <option value="20" {{ query.radius == 20 ? 'selected' : '' }}>20 km</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Prix horaire</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="min_price" 
+                                       placeholder="Min" step="0.5" value="{{ query.min_price ?? '' }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="max_price" 
+                                       placeholder="Max" step="0.5" value="{{ query.max_price ?? '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Équipements</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="camera" name="has_camera" 
+                                   {{ query.has_camera ? 'checked' : '' }}>
+                            <label class="form-check-label" for="camera">
+                                <i class="fas fa-video"></i> Vidéosurveillance
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ev" name="has_ev" 
+                                   {{ query.has_ev ? 'checked' : '' }}>
+                            <label class="form-check-label" for="ev">
+                                <i class="fas fa-charging-station"></i> Borne électrique
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                        <a href="{{ path('app_parking_search') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-redo"></i> Réinitialiser
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# Résultats #}
+    {% if results is defined %}
+        <div class="mb-3">
+            <h5>{{ results|length }} résultat(s) trouvé(s)</h5>
+        </div>
+        
+        <div class="row">
+            {% for parking in results %}
+                <div class="col-md-4 mb-4">
+                    {{ include('frontend/parkings/_parking_card.html.twig', {parking: parking}) }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
