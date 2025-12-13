@@ -10,7 +10,7 @@
                             {{ reservation.parking.name }}
                         </h5>
                         <small class="text-muted">
-                            <i class="fas fa-hashtag"></i> Réservation #{{ reservation.reservationCode }}
+                            <i class="fas fa-hashtag"></i> Réservation #{{ reservation.id|slice(0, 8) }}
                         </small>
                     </div>
                     <div>
@@ -60,9 +60,10 @@
                 </div>
 
                 {# Durée #}
+                {% set duration = ((reservation.endTime.timestamp - reservation.startTime.timestamp) / 3600)|round(0, 'ceil') %}
                 <p class="mb-2">
                     <i class="fas fa-hourglass-half text-muted"></i>
-                    Durée: <strong>{{ reservation.durationInHours }} heure(s)</strong>
+                    Durée: <strong>{{ duration }} heure(s)</strong>
                 </p>
 
                 {# Véhicule #}
@@ -89,7 +90,7 @@
                 {# Prix #}
                 <div class="mb-3">
                     <small class="text-muted d-block">Montant total</small>
-                    <h3 class="text-primary mb-0">{{ reservation.totalPrice }}€</h3>
+                    <h3 class="text-primary mb-0">{{ reservation.totalPrice }}TND</h3>
                 </div>
 
                 {# Paiement #}

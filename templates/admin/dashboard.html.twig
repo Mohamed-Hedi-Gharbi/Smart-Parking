@@ -548,13 +548,13 @@
     }
     
     .alert-modern.success {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+        background: white;
         color: #059669;
         border-left: 4px solid #10b981;
     }
     
     .alert-modern.error {
-        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        background: white
         color: #dc2626;
         border-left: 4px solid #ef4444;
     }
@@ -600,12 +600,7 @@
                 </div>
                 Tableau de Bord Administrateur
             </h1>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb breadcrumb-modern mb-0">
-                    <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
-                    <li class="breadcrumb-item active">Administration</li>
-                </ol>
-            </nav>
+            
         </div>
     </div>
 
@@ -687,14 +682,14 @@
                 <div class="stat-header">
                     <div class="stat-info">
                         <div class="stat-label">Revenu Total</div>
-                        <div class="stat-value">{{ stats.totalRevenue|number_format(0, ',', ' ') }}€</div>
+                        <div class="stat-value">{{ stats.totalRevenue|number_format(0, ',', ' ') }}TND</div>
                         <span class="stat-trend up">
                             <i class="fas fa-arrow-up"></i>
                             +15%
                         </span>
                     </div>
                     <div class="stat-icon-wrapper">
-                        <i class="fas fa-euro-sign"></i>
+                        <i class="fas fas fa-coins"></i>
                     </div>
                 </div>
             </div>
@@ -842,7 +837,7 @@
                                                 <span class="badge-modern info">{{ reservation.status }}</span>
                                             {% endif %}
                                         </td>
-                                        <td><strong>{{ reservation.totalPrice|number_format(2, ',', ' ') }} €</strong></td>
+                                        <td><strong>{{ reservation.totalPrice|number_format(2, ',', ' ') }} TND</strong></td>
                                     </tr>
                                 {% endfor %}
                             </tbody>

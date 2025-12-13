@@ -209,7 +209,7 @@ class ParkingFormType extends AbstractType
             
             // Tarifs
             ->add('hourlyRate', MoneyType::class, [
-                'label' => 'Tarif horaire (€)',
+                'label' => 'Tarif horaire (TND)',
                 'currency' => 'EUR',
                 'attr' => [
                     'placeholder' => '2.50',
@@ -226,13 +226,13 @@ class ParkingFormType extends AbstractType
                     new Assert\Range([
                         'min' => 0.10,
                         'max' => 100,
-                        'notInRangeMessage' => 'Le tarif horaire doit être entre {{ min }}€ et {{ max }}€'
+                        'notInRangeMessage' => 'Le tarif horaire doit être entre {{ min }}TND et {{ max }}TND'
                     ])
                 ],
                 'required' => true,
             ])
             ->add('dailyRate', MoneyType::class, [
-                'label' => 'Tarif journalier (€)',
+                'label' => 'Tarif journalier (TND)',
                 'currency' => 'EUR',
                 'required' => false,
                 'attr' => [
@@ -247,12 +247,12 @@ class ParkingFormType extends AbstractType
                     new Assert\Range([
                         'min' => 0,
                         'max' => 1000,
-                        'notInRangeMessage' => 'Le tarif journalier doit être entre {{ min }}€ et {{ max }}€'
+                        'notInRangeMessage' => 'Le tarif journalier doit être entre {{ min }}TND et {{ max }}TND'
                     ])
                 ],
             ])
             ->add('monthlyRate', MoneyType::class, [
-                'label' => 'Tarif mensuel (€)',
+                'label' => 'Tarif mensuel (TND)',
                 'currency' => 'EUR',
                 'required' => false,
                 'attr' => [
@@ -267,7 +267,7 @@ class ParkingFormType extends AbstractType
                     new Assert\Range([
                         'min' => 0,
                         'max' => 10000,
-                        'notInRangeMessage' => 'Le tarif mensuel doit être entre {{ min }}€ et {{ max }}€'
+                        'notInRangeMessage' => 'Le tarif mensuel doit être entre {{ min }}TND et {{ max }}TND'
                     ])
                 ],
             ])

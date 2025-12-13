@@ -271,7 +271,7 @@ class AuditService
             $paymentId,
             $details,
             null,
-            "Paiement traité: {$details['amount']}€"
+            "Paiement traité: {$details['amount']}TND"
         );
     }
 

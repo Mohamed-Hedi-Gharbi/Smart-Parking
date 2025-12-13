@@ -1,18 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Réservation #{{ reservation.reservationCode }} - Smart Parking{% endblock %}
+{% block title %}Réservation #{{ reservation.id|slice(0, 8) }} - Smart Parking{% endblock %}
 
 {% block body %}
 <div class="container py-4">
     {# Breadcrumb #}
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_reservation_index') }}">Mes réservations</a></li>
-            <li class="breadcrumb-item active">#{{ reservation.reservationCode }}</li>
-        </ol>
-    </nav>
-
     <div class="row">
         {# Main Content #}
         <div class="col-md-8">
@@ -23,7 +15,7 @@
                         <div>
                             <h2 class="mb-1">
                                 <i class="fas fa-calendar-check text-primary"></i> 
-                                Réservation #{{ reservation.reservationCode }}
+                                Réservation #{{ reservation.id|slice(0, 8) }}
                             </h2>
                             <p class="text-muted mb-0">
                                 Créée le {{ reservation.createdAt|date('d/m/Y à H:i') }}
@@ -146,13 +138,14 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <h6 class="text-muted">Durée totale</h6>
+                            {% set duration = ((reservation.endTime.timestamp - reservation.startTime.timestamp) / 3600)|round(0, 'ceil') %}
                             <p class="mb-0">
-                                <i class="fas fa-hourglass-half"></i> {{ reservation.durationInHours }} heure(s)
+                                <i class="fas fa-hourglass-half"></i> {{ duration }} heure(s)
                             </p>
                         </div>
                         <div class="col-md-6 mb-3">
                             <h6 class="text-muted">Montant total</h6>
-                            <h4 class="text-primary mb-0">{{ reservation.totalPrice }}€</h4>
+                            <h4 class="text-primary mb-0">{{ reservation.totalPrice }}TND</h4>
                         </div>
                     </div>
 
@@ -196,7 +189,7 @@
                                     <strong>Méthode:</strong> {{ reservation.payment.paymentMethod }}
                                 </p>
                                 <p class="mb-0">
-                                    <strong>Montant:</strong> {{ reservation.payment.amount }}€
+                                    <strong>Montant:</strong> {{ reservation.payment.amount }}TND
                                 </p>
                             </div>
                             <div class="col-md-6">

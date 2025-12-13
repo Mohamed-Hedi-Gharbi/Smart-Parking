@@ -68,10 +68,10 @@
 
         <div class="stat-card">
             <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                <i class="fas fa-euro-sign"></i>
+                <i class="fas fas fa-coins"></i>
             </div>
             <div class="stat-content">
-                <div class="stat-value">{{ parking.hourlyRate }} €</div>
+                <div class="stat-value">{{ parking.hourlyRate }} TND</div>
                 <div class="stat-label">Tarif Horaire</div>
             </div>
         </div>
@@ -156,15 +156,15 @@
                 </div>
                 <div class="info-item">
                     <span class="info-label">Tarif Horaire</span>
-                    <span class="info-value price">{{ parking.hourlyRate }} €</span>
+                    <span class="info-value price">{{ parking.hourlyRate }} TND</span>
                 </div>
                 <div class="info-item">
                     <span class="info-label">Tarif Journalier</span>
-                    <span class="info-value price">{{ parking.dailyRate ?? 'N/A' }} {% if parking.dailyRate %}€{% endif %}</span>
+                    <span class="info-value price">{{ parking.dailyRate ?? 'N/A' }} {% if parking.dailyRate %}TND{% endif %}</span>
                 </div>
                 <div class="info-item">
                     <span class="info-label">Tarif Mensuel</span>
-                    <span class="info-value price">{{ parking.monthlyRate ?? 'N/A' }} {% if parking.monthlyRate %}€{% endif %}</span>
+                    <span class="info-value price">{{ parking.monthlyRate ?? 'N/A' }} {% if parking.monthlyRate %}TND{% endif %}</span>
                 </div>
             </div>
         </div>

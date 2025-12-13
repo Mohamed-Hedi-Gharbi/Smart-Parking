@@ -237,7 +237,7 @@ class NotificationService
                 Notification::TYPE_PAYMENT,
                 'Paiement confirmé',
                 sprintf(
-                    'Votre paiement de %.2f € a été confirmé. Transaction: %s',
+                    'Votre paiement de %.2f TND a été confirmé. Transaction: %s',
                     $payment->getAmount(),
                     $payment->getTransactionId()
                 ),
@@ -268,7 +268,7 @@ class NotificationService
                 Notification::TYPE_ALERT,
                 'Paiement échoué',
                 sprintf(
-                    'Votre paiement de %.2f € a échoué. Raison: %s. Veuillez réessayer.',
+                    'Votre paiement de %.2f TND a échoué. Raison: %s. Veuillez réessayer.',
                     $payment->getAmount(),
                     $payment->getFailureReason() ?: 'Non spécifiée'
                 ),
@@ -298,7 +298,7 @@ class NotificationService
                 Notification::TYPE_PAYMENT,
                 'Remboursement traité',
                 sprintf(
-                    'Un remboursement de %.2f € a été effectué vers votre compte.',
+                    'Un remboursement de %.2f TND a été effectué vers votre compte.',
                     $amount
                 ),
                 [

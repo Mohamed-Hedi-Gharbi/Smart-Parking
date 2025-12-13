@@ -181,7 +181,7 @@ class ReservationFormType extends AbstractType
                 $form->add('estimatedPrice', TextType::class, [
                     'label' => 'Prix estimé',
                     'mapped' => false,
-                    'data' => $data->getTotalPrice() . ' €',
+                    'data' => $data->getTotalPrice() . ' TND',
                     'disabled' => true,
                     'attr' => [
                         'class' => 'form-control',

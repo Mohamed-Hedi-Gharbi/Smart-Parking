@@ -175,7 +175,7 @@ class PaymentFormType extends AbstractType
 
         // Bouton de soumission
         $builder->add('submit', SubmitType::class, [
-            'label' => sprintf('Payer %.2f €', $amount),
+            'label' => sprintf('Payer %.2f TND', $amount),
             'attr' => [
                 'class' => 'btn btn-success btn-lg w-100 fw-bold',
                 'id' => 'payment-submit-btn',

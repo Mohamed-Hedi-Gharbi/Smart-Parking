@@ -1,726 +1,1018 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Parkings disponibles - Smart Parking{% endblock %}
+{% block title %}{{ parking.name }} - Smart Parking{% endblock %}
 
 {% block stylesheets %}
-{{ parent() }}
 <style>
     /* ========================================
-       PARKING INDEX - DESIGN MODERNE
+       HERO SECTION MODERNE
     ======================================== */
-    
-    .page-wrapper {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        min-height: 100vh;
-        padding: 2rem 0 4rem;
-    }
-    
-    /* === HEADER === */
-    .page-header {
-        margin-bottom: 2.5rem;
-    }
-    
-    .page-title {
-        font-size: 2.5rem;
-        font-weight: 900;
-        color: #1a202c;
-        margin-bottom: 0.5rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-    
-    .page-title i {
-        color: #667eea;
-        font-size: 2.25rem;
-    }
-    
-    .page-subtitle {
-        color: #64748b;
-        font-size: 1.125rem;
-        font-weight: 500;
-        margin: 0;
-    }
-    
-    /* === FILTERS SIDEBAR === */
-    .filters-card {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        border: 1px solid rgba(0, 0, 0, 0.05);
-        overflow: hidden;
-        position: sticky;
-        top: 100px;
-    }
-    
-    .filters-header {
+    .parking-hero {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 1.5rem;
+        padding: 8rem 0 10rem;
         color: white;
+        position: relative;
+        overflow: hidden;
     }
     
-    .filters-header h5 {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 700;
+    .parking-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.08" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') bottom no-repeat;
+        background-size: cover;
+        opacity: 0.6;
+    }
+
+    .parking-hero::after {
+        content: '';
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        top: -300px;
+        right: -200px;
+        animation: pulse 8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 10;
+    }
+
+    .breadcrumb-modern {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        display: inline-flex;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .breadcrumb-modern .breadcrumb-item + .breadcrumb-item::before {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .breadcrumb-modern a {
+        color: white;
+        text-decoration: none;
+        transition: opacity 0.2s;
+    }
+
+    .breadcrumb-modern a:hover {
+        opacity: 0.8;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin: 1.5rem 0 1rem;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-meta {
         display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
         align-items: center;
-        gap: 0.75rem;
     }
-    
-    .filters-body {
-        padding: 2rem;
-    }
-    
-    .filter-section {
-        margin-bottom: 2rem;
-    }
-    
-    .filter-section:last-child {
-        margin-bottom: 0;
-    }
-    
-    .filter-label {
-        font-weight: 700;
-        color: #1a202c;
-        margin-bottom: 0.75rem;
-        font-size: 0.9375rem;
+
+    .hero-meta-item {
         display: flex;
         align-items: center;
         gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9375rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    
-    .filter-label i {
-        color: #667eea;
-        font-size: 1rem;
-    }
-    
-    .form-select-modern {
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 0.875rem 1.25rem;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        background: #f8fafc;
-    }
-    
-    .form-select-modern:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        background: white;
-        outline: none;
-    }
-    
-    .form-input-modern {
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 0.875rem 1.25rem;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        background: #f8fafc;
-    }
-    
-    .form-input-modern:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        background: white;
-        outline: none;
-    }
-    
-    .form-check-modern {
-        padding: 0.75rem 1rem;
-        background: #f8fafc;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        margin-bottom: 0.75rem;
-        transition: all 0.3s ease;
-    }
-    
-    .form-check-modern:hover {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.02);
-    }
-    
-    .form-check-modern .form-check-input {
-        width: 1.25rem;
-        height: 1.25rem;
-        border: 2px solid #cbd5e1;
-        cursor: pointer;
-    }
-    
-    .form-check-modern .form-check-input:checked {
-        background-color: #667eea;
-        border-color: #667eea;
-    }
-    
-    .form-check-modern .form-check-label {
+
+    .status-badge {
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
         font-weight: 600;
-        color: #1a202c;
-        margin-left: 0.75rem;
-        cursor: pointer;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
     }
-    
-    .form-check-modern .form-check-label i {
-        color: #667eea;
-        margin-right: 0.5rem;
+
+    .status-badge.open {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
     }
-    
-    .btn-search {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border: none;
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 1rem;
+
+    .status-badge.closed {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* ========================================
+       CONTENT WRAPPER
+    ======================================== */
+    .content-wrapper {
+        margin-top: -7rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    /* ========================================
+       CARDS MODERNES
+    ======================================== */
+    .main-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        animation: slideUp 0.6s ease-out;
+        border: 1px solid rgba(0, 0, 0, 0.05);
         transition: all 0.3s ease;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        width: 100%;
-        margin-bottom: 0.75rem;
     }
-    
-    .btn-search:hover {
+
+    .main-card:hover {
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        color: white;
     }
-    
-    .btn-reset {
-        background: white;
-        border: 2px solid #e2e8f0;
-        color: #64748b;
-        padding: 1rem 1.5rem;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        width: 100%;
+
+    @keyframes slideUp {
+        from { 
+            transform: translateY(30px); 
+            opacity: 0; 
+        }
+        to { 
+            transform: translateY(0); 
+            opacity: 1; 
+        }
     }
-    
-    .btn-reset:hover {
-        background: #fef2f2;
-        border-color: #fecaca;
-        color: #dc2626;
-    }
-    
-    /* === PARKING CARDS === */
-    .parking-card {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        border: 2px solid transparent;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        overflow: hidden;
-        height: 100%;
-    }
-    
-    .parking-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-        border-color: #667eea;
-    }
-    
-    .parking-card-body {
-        padding: 2rem;
-    }
-    
-    .parking-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #1a202c;
-        margin-bottom: 1rem;
+
+    /* ========================================
+       SECTION HEADERS
+    ======================================== */
+    .section-header {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: 1rem;
+        margin-bottom: 2rem;
     }
-    
-    .parking-title i {
-        width: 40px;
-        height: 40px;
+
+    .section-icon {
+        width: 48px;
+        height: 48px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 10px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
-        font-size: 1.125rem;
-        flex-shrink: 0;
+        font-size: 1.25rem;
     }
-    
-    .parking-location {
-        color: #64748b;
-        font-size: 0.9375rem;
-        margin-bottom: 1.25rem;
-        line-height: 1.6;
+
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin: 0;
+        background: linear-gradient(135deg, #1a202c 0%, #4a5568 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
-    
-    .parking-location i {
-        color: #667eea;
-        margin-right: 0.5rem;
+
+    /* ========================================
+       FEATURES GRID
+    ======================================== */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 1.25rem;
+        margin: 2rem 0;
     }
-    
-    .availability-badge {
-        padding: 0.5rem 1.25rem;
-        border-radius: 50px;
-        font-weight: 600;
-        font-size: 0.8125rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-        margin-bottom: 1rem;
-    }
-    
-    .availability-badge.available {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
-        color: #059669;
-        border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    
-    .availability-badge.full {
-        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.15) 100%);
-        color: #dc2626;
-        border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-    
-    .equipment-badges {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-bottom: 1.25rem;
-    }
-    
-    .equipment-badge {
-        padding: 0.4rem 1rem;
-        border-radius: 50px;
-        font-size: 0.8125rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-    }
-    
-    .equipment-badge.camera {
-        background: rgba(59, 130, 246, 0.1);
-        color: #2563eb;
-        border: 1px solid rgba(59, 130, 246, 0.3);
-    }
-    
-    .equipment-badge.charging {
-        background: rgba(16, 185, 129, 0.1);
-        color: #059669;
-        border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    
-    .equipment-badge.lighting {
-        background: rgba(245, 158, 11, 0.1);
-        color: #d97706;
-        border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-    
-    .price-section {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        padding: 1.25rem;
+
+    .feature-item {
         background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-radius: 16px;
-        margin-bottom: 1.25rem;
+        padding: 2rem 1.5rem;
+        border-radius: 20px;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
     }
-    
-    .price-label {
-        font-size: 0.8125rem;
-        color: #64748b;
-        font-weight: 600;
+
+    .feature-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+    }
+
+    .feature-item:hover {
+        transform: translateY(-8px);
+        border-color: #667eea;
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.2);
+    }
+
+    .feature-item:hover::before {
+        opacity: 0.05;
+    }
+
+    .feature-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+    }
+
+    .feature-item:hover .feature-icon {
+        transform: scale(1.1);
+    }
+
+    .feature-label {
+        font-weight: 700;
+        font-size: 1rem;
+        color: #1a202c;
         margin-bottom: 0.25rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .feature-value {
+        font-size: 0.875rem;
+        color: #64748b;
+        position: relative;
+        z-index: 1;
+    }
+
+    .feature-item.active .feature-value {
+        color: #10b981;
+        font-weight: 600;
+    }
+
+    .feature-item.inactive .feature-value {
+        color: #94a3b8;
+    }
+
+    /* ========================================
+       LOCATION SECTION
+    ======================================== */
+    .info-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        padding: 2rem;
+        border-radius: 20px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .info-icon-wrapper {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .info-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-text {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+
+    .link-with-icon {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        margin-top: 0.5rem;
+    }
+
+    .link-with-icon:hover {
+        gap: 0.75rem;
+        color: #764ba2;
+    }
+
+    /* ========================================
+       MAP CONTAINER
+    ======================================== */
+    .map-container {
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+        height: 400px;
+        position: relative;
+        margin-top: 2rem;
+        border: 3px solid white;
+        outline: 1px solid #e2e8f0;
+    }
+
+    .map-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        transition: opacity 0.3s ease;
+        pointer-events: none;
     }
     
-    .price-value {
-        font-size: 2rem;
+    .map-container:hover .map-overlay {
+        opacity: 0;
+    }
+
+    /* ========================================
+       REVIEWS SECTION
+    ======================================== */
+    .rating-summary {
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        padding: 2.5rem;
+        border-radius: 24px;
+        border: 2px solid #e2e8f0;
+    }
+
+    .rating-number {
+        font-size: 4rem;
         font-weight: 900;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        background-clip: text;
         line-height: 1;
     }
-    
-    .price-value small {
-        font-size: 1rem;
-        opacity: 0.7;
+
+    .rating-stars {
+        font-size: 1.5rem;
+        color: #f59e0b;
+        margin: 0.75rem 0;
     }
-    
-    .btn-details {
+
+    .rating-count {
+        color: #64748b;
+        font-size: 0.9375rem;
+    }
+
+    .rating-bar-container {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .rating-bar-label {
+        min-width: 60px;
+        color: #64748b;
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+
+    .rating-bar {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 50px;
+        overflow: hidden;
+    }
+
+    .rating-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f59e0b 0%, #eab308 100%);
+        border-radius: 50px;
+        transition: width 0.6s ease;
+    }
+
+    /* ========================================
+       BOOKING CARD (SIDEBAR)
+    ======================================== */
+    .booking-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+        padding: 2.5rem;
+        position: sticky;
+        top: 100px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .booking-card:hover {
+        box-shadow: 0 16px 64px rgba(0, 0, 0, 0.16);
+        transform: translateY(-4px);
+    }
+
+    .price-label {
+        text-transform: uppercase;
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: #64748b;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .price-tag-large {
+        font-size: 4rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .price-daily {
+        color: #10b981;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .availability-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        padding: 1.5rem;
+        border-radius: 20px;
+        border: 2px solid #e2e8f0;
+        margin: 1.5rem 0;
+    }
+
+    .availability-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .availability-label {
+        color: #64748b;
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+
+    .availability-count {
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: #1a202c;
+    }
+
+    .progress-modern {
+        height: 12px;
+        border-radius: 50px;
+        background: #e2e8f0;
+        overflow: hidden;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .progress-bar-modern {
+        height: 100%;
+        border-radius: 50px;
+        transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-bar-modern::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .progress-bar-modern.low {
+        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    }
+
+    .progress-bar-modern.medium {
+        background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .progress-bar-modern.high {
+        background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .availability-status {
+        text-align: center;
+        margin-top: 1rem;
+        padding: 0.75rem;
+        background: rgba(16, 185, 129, 0.1);
+        border-radius: 12px;
+    }
+
+    .availability-status.available {
+        color: #10b981;
+    }
+
+    .availability-status.limited {
+        color: #f59e0b;
+        background: rgba(245, 158, 11, 0.1);
+    }
+
+    .availability-status.full {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+    .btn-book-now {
+        width: 100%;
+        padding: 1.25rem 2rem;
+        font-size: 1.125rem;
+        font-weight: 700;
+        border-radius: 16px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
         color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 0.9375rem;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 1rem;
+    }
+
+    .btn-book-now:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-book-now:active {
+        transform: translateY(-1px);
+    }
+
+    .btn-disabled {
+        background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .btn-disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .help-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border-radius: 16px;
+        border: 2px solid #e2e8f0;
+        margin-top: 1.5rem;
         transition: all 0.3s ease;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        width: 100%;
-        text-decoration: none;
+    }
+
+    .help-section:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+    }
+
+    .help-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 0.75rem;
-    }
-    
-    .btn-details:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
         color: white;
+        font-size: 1.25rem;
     }
-    
-    /* === EMPTY STATE === */
-    .empty-state {
-        background: white;
-        border-radius: 20px;
-        padding: 4rem 2rem;
-        text-align: center;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    }
-    
-    .empty-state-icon {
-        width: 120px;
-        height: 120px;
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 2rem;
-        color: #cbd5e1;
-        font-size: 3.5rem;
-    }
-    
-    .empty-state-title {
-        font-size: 1.5rem;
+
+    .help-text h6 {
         font-weight: 700;
         color: #1a202c;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.25rem;
     }
-    
-    .empty-state-text {
-        color: #64748b;
-        font-size: 1rem;
-        margin-bottom: 2rem;
-    }
-    
-    .empty-state-link {
+
+    .help-text a {
         color: #667eea;
         text-decoration: none;
-        font-weight: 700;
-        transition: all 0.2s ease;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: color 0.2s;
     }
-    
-    .empty-state-link:hover {
-        color: #5a67d8;
-        text-decoration: underline;
+
+    .help-text a:hover {
+        color: #764ba2;
     }
-    
-    /* === PAGINATION === */
-    .pagination-modern {
-        margin: 3rem 0 0;
-        gap: 0.5rem;
+
+    /* ========================================
+       RESPONSIVE DESIGN
+    ======================================== */
+    @media (max-width: 992px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+
+        .booking-card {
+            position: static;
+            margin-top: 2rem;
+        }
+
+        .feature-grid {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        }
     }
-    
-    .page-item {
-        margin: 0;
-    }
-    
-    .page-link-modern {
-        padding: 0.75rem 1.125rem;
-        border-radius: 10px;
-        border: 2px solid #e2e8f0;
-        background: white;
-        color: #64748b;
-        font-weight: 600;
-        transition: all 0.2s ease;
-        min-width: 44px;
-        text-align: center;
-    }
-    
-    .page-link-modern:hover {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.05);
-        color: #667eea;
-    }
-    
-    .page-item.active .page-link-modern {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-color: #667eea;
-        color: white;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-    }
-    
-    .page-item.disabled .page-link-modern {
-        opacity: 0.5;
-        cursor: not-allowed;
-        pointer-events: none;
-    }
-    
-    /* === RESPONSIVE === */
+
     @media (max-width: 768px) {
-        .page-title {
+        .parking-hero {
+            padding: 6rem 0 8rem;
+        }
+
+        .hero-title {
             font-size: 2rem;
         }
-        
-        .filters-card {
-            position: static;
-            margin-bottom: 2rem;
+
+        .hero-meta {
+            flex-direction: column;
+            align-items: flex-start;
         }
-        
-        .parking-card {
-            margin-bottom: 1.5rem;
+
+        .main-card {
+            padding: 1.5rem;
+        }
+
+        .price-tag-large {
+            font-size: 3rem;
+        }
+
+        .feature-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .map-container {
+            height: 300px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .section-title {
+            font-size: 1.5rem;
+        }
+
+        .feature-item {
+            padding: 1.5rem 1rem;
+        }
+
+        .rating-number {
+            font-size: 3rem;
         }
     }
 </style>
 {% endblock %}
 
 {% block body %}
-<div class="page-wrapper">
-    <div class="container">
-        {# Page Header #}
-        <div class="page-header">
-            <h1 class="page-title">
-                <i class="fas fa-map-marked-alt"></i>
-                Parkings disponibles
-            </h1>
-            <p class="page-subtitle">
-                {% if totalResults is defined %}
-                    {{ totalResults }} parking(s) trouvé(s)
-                {% endif %}
-            </p>
+<!-- Hero Section -->
+<div class="parking-hero">
+    <div class="container hero-content">
+        
+        
+        <h1 class="hero-title">{{ parking.name }}</h1>
+        
+        <div class="hero-meta">
+            <div class="hero-meta-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>{{ parking.city }}</span>
+            </div>
+            
+            <span class="status-badge {{ parking.isActive ? 'open' : 'closed' }}">
+                <i class="fas fa-{{ parking.isActive ? 'check-circle' : 'times-circle' }}"></i>
+                {{ parking.isActive ? 'Ouvert' : 'Fermé' }}
+            </span>
+            
+            <div class="hero-meta-item">
+                <i class="fas fa-star"></i>
+                <span>4.8 (120 avis)</span>
+            </div>
         </div>
+    </div>
+</div>
 
-        <div class="row">
-            {# Filters Sidebar #}
-            <div class="col-lg-3">
-                <div class="filters-card">
-                    <div class="filters-header">
-                        <h5>
-                            <i class="fas fa-filter"></i>
-                            Filtres
-                        </h5>
+<div class="container content-wrapper">
+    <div class="row g-4">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Description -->
+            <div class="main-card">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-info-circle"></i>
                     </div>
-                    <div class="filters-body">
-                        <form method="GET" action="{{ path('app_parking_index') }}">
-                            {# Ville #}
-                            <div class="filter-section">
-                                <label for="city" class="filter-label">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    Ville
-                                </label>
-                                <select class="form-select form-select-modern" id="city" name="city">
-                                    <option value="">Toutes les villes</option>
-                                    {% if cities is defined %}
-                                        {% for cityOption in cities %}
-                                            <option value="{{ cityOption.city }}" {{ filters.city is defined and filters.city == cityOption.city ? 'selected' : '' }}>
-                                                {{ cityOption.city }}
-                                            </option>
-                                        {% endfor %}
-                                    {% endif %}
-                                </select>
-                            </div>
-
-                            {# Prix #}
-                            <div class="filter-section">
-                                <label class="filter-label">
-                                    <i class="fas fa-euro-sign"></i>
-                                    Prix horaire
-                                </label>
-                                <div class="row g-2">
-                                    <div class="col-6">
-                                        <input type="number" 
-                                               class="form-control form-input-modern" 
-                                               name="minPrice" 
-                                               placeholder="Min €" 
-                                               value="{{ filters.minPrice ?? '' }}" 
-                                               step="0.5">
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="number" 
-                                               class="form-control form-input-modern" 
-                                               name="maxPrice" 
-                                               placeholder="Max €" 
-                                               value="{{ filters.maxPrice ?? '' }}" 
-                                               step="0.5">
-                                    </div>
-                                </div>
-                            </div>
-
-                            {# Équipements #}
-                            <div class="filter-section">
-                                <label class="filter-label">
-                                    <i class="fas fa-cog"></i>
-                                    Équipements
-                                </label>
-                                <div class="form-check form-check-modern">
-                                    <input class="form-check-input" 
-                                           type="checkbox" 
-                                           id="hasCamera" 
-                                           name="hasCamera" 
-                                           {{ filters.hasCamera is defined and filters.hasCamera ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="hasCamera">
-                                        <i class="fas fa-video"></i> Vidéosurveillance
-                                    </label>
-                                </div>
-                                <div class="form-check form-check-modern">
-                                    <input class="form-check-input" 
-                                           type="checkbox" 
-                                           id="hasEVCharging" 
-                                           name="hasEVCharging"
-                                           {{ filters.hasEVCharging is defined and filters.hasEVCharging ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="hasEVCharging">
-                                        <i class="fas fa-charging-station"></i> Borne électrique
-                                    </label>
-                                </div>
-                                <div class="form-check form-check-modern" style="margin-bottom: 0;">
-                                    <input class="form-check-input" 
-                                           type="checkbox" 
-                                           id="availableOnly" 
-                                           name="availableOnly"
-                                           {{ filters.availableOnly is defined and filters.availableOnly ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="availableOnly">
-                                        <i class="fas fa-check-circle"></i> Disponible maintenant
-                                    </label>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-search">
-                                <i class="fas fa-search"></i> Rechercher
-                            </button>
-                            <a href="{{ path('app_parking_index') }}" class="btn btn-reset">
-                                <i class="fas fa-times"></i> Réinitialiser
-                            </a>
-                        </form>
+                    <h2 class="section-title">À propos de ce parking</h2>
+                </div>
+                
+                <p class="lead text-muted" style="font-size: 1.125rem; line-height: 1.8;">
+                    {{ parking.description ?: "Ce parking offre un emplacement sécurisé et accessible pour votre véhicule. Idéalement situé, il dispose de tous les équipements nécessaires pour garantir votre confort et la sécurité de votre véhicule." }}
+                </p>
+                
+                <div class="feature-grid">
+                    <div class="feature-item {{ parking.hasCamera ? 'active' : 'inactive' }}">
+                        <div class="feature-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="feature-label">Caméras</div>
+                        <div class="feature-value">{{ parking.hasCamera ? 'Disponible' : 'Non disponible' }}</div>
+                    </div>
+                    
+                    <div class="feature-item {{ parking.hasEVCharging ? 'active' : 'inactive' }}">
+                        <div class="feature-icon">
+                            <i class="fas fa-charging-station"></i>
+                        </div>
+                        <div class="feature-label">Borne Élec.</div>
+                        <div class="feature-value">{{ parking.hasEVCharging ? 'Disponible' : 'Non disponible' }}</div>
+                    </div>
+                    
+                    <div class="feature-item {{ parking.hasLighting ? 'active' : 'inactive' }}">
+                        <div class="feature-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="feature-label">Éclairage</div>
+                        <div class="feature-value">{{ parking.hasLighting ? 'Disponible' : 'Non disponible' }}</div>
+                    </div>
+                    
+                    <div class="feature-item active">
+                        <div class="feature-icon">
+                            <i class="fas fa-wheelchair"></i>
+                        </div>
+                        <div class="feature-label">Accès PMR</div>
+                        <div class="feature-value">Disponible</div>
                     </div>
                 </div>
             </div>
 
-            {# Parkings List #}
-            <div class="col-lg-9">
-                {% if parkings is defined and parkings|length > 0 %}
-                    <div class="row g-4">
-                        {% for parking in parkings %}
-                            <div class="col-md-6 col-xl-4">
-                                <div class="parking-card">
-                                    <div class="parking-card-body">
-                                        <h5 class="parking-title">
-                                            <i class="fas fa-parking"></i>
-                                            <span>{{ parking.name }}</span>
-                                        </h5>
-                                        
-                                        <p class="parking-location">
-                                            <i class="fas fa-map-marker-alt"></i>
-                                            {{ parking.address }}<br>
-                                            {{ parking.postalCode }} {{ parking.city }}
-                                        </p>
-
-                                        {# Disponibilité #}
-                                        {% if parking.availableSpaces > 0 %}
-                                            <span class="availability-badge available">
-                                                <i class="fas fa-check-circle"></i>
-                                                {{ parking.availableSpaces }} place(s) disponible(s)
-                                            </span>
-                                        {% else %}
-                                            <span class="availability-badge full">
-                                                <i class="fas fa-times-circle"></i>
-                                                Complet
-                                            </span>
-                                        {% endif %}
-
-                                        {# Équipements #}
-                                        <div class="equipment-badges">
-                                            {% if parking.hasCamera %}
-                                                <span class="equipment-badge camera">
-                                                    <i class="fas fa-video"></i>
-                                                    Caméras
-                                                </span>
-                                            {% endif %}
-                                            {% if parking.hasEVCharging %}
-                                                <span class="equipment-badge charging">
-                                                    <i class="fas fa-charging-station"></i>
-                                                    Borne élec.
-                                                </span>
-                                            {% endif %}
-                                            {% if parking.hasLighting %}
-                                                <span class="equipment-badge lighting">
-                                                    <i class="fas fa-lightbulb"></i>
-                                                    Éclairage
-                                                </span>
-                                            {% endif %}
-                                        </div>
-
-                                        {# Prix #}
-                                        <div class="price-section">
-                                            <div>
-                                                <div class="price-label">À partir de</div>
-                                                <div class="price-value">{{ parking.hourlyRate }}€<small>/h</small></div>
-                                            </div>
-                                        </div>
-
-                                        <a href="{{ path('app_parking_show', {id: parking.id}) }}" class="btn-details">
-                                            <i class="fas fa-info-circle"></i> Voir les détails
-                                        </a>
-                                    </div>
+            <!-- Location -->
+            <div class="main-card">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h2 class="section-title">Localisation & Accès</h2>
+                </div>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="info-card">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="info-icon-wrapper">
+                                    <i class="fas fa-location-dot"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="info-title">Adresse</h5>
+                                    <p class="info-text">
+                                        {{ parking.address }}<br>
+                                        {{ parking.postalCode }} {{ parking.city }}
+                                    </p>
+                                    <a href="https://www.google.com/maps?q={{ parking.latitude }},{{ parking.longitude }}" 
+                                       target="_blank" 
+                                       class="link-with-icon">
+                                        Voir l'itinéraire
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
                                 </div>
                             </div>
-                        {% endfor %}
+                        </div>
                     </div>
+                    
+                    <div class="col-md-6">
+                        <div class="info-card">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="info-icon-wrapper">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="info-title">Horaires</h5>
+                                    <p class="info-text mb-1">
+                                        Ouvert 7j/7
+                                    </p>
+                                    <p class="info-text mb-0">
+                                        <strong style="color: #1a202c; font-size: 1.125rem;">
+                                            {{ parking.openingTime|date('H:i') }} - {{ parking.closingTime|date('H:i') }}
+                                        </strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="map-container">
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        frameborder="0" 
+                        scrolling="no" 
+                        marginheight="0" 
+                        marginwidth="0" 
+                        src="https://maps.google.com/maps?q={{ parking.latitude }},{{ parking.longitude }}&hl=fr&z=15&output=embed">
+                    </iframe>
+                    <div class="map-overlay"></div>
+                </div>
+            </div>
 
-                    {# Pagination #}
-                    {% if totalPages is defined and totalPages > 1 %}
-                        <nav aria-label="Navigation des pages" class="mt-4">
-                            <ul class="pagination pagination-modern justify-content-center">
-                                <li class="page-item {{ currentPage <= 1 ? 'disabled' : '' }}">
-                                    <a class="page-link page-link-modern" href="{{ path('app_parking_index', {page: currentPage - 1}|merge(filters)) }}">
-                                        <i class="fas fa-chevron-left"></i>
-                                    </a>
-                                </li>
-                                
-                                {% for page in 1..totalPages %}
-                                    {% if page == currentPage %}
-                                        <li class="page-item active">
-                                            <span class="page-link page-link-modern">{{ page }}</span>
-                                        </li>
-                                    {% elseif page <= 3 or page > totalPages - 3 or (page >= currentPage - 1 and page <= currentPage + 1) %}
-                                        <li class="page-item">
-                                            <a class="page-link page-link-modern" href="{{ path('app_parking_index', {page: page}|merge(filters)) }}">
-                                                {{ page }}
-                                            </a>
-                                        </li>
-                                    {% elseif page == currentPage - 2 or page == currentPage + 2 %}
-                                        <li class="page-item disabled">
-                                            <span class="page-link page-link-modern">...</span>
-                                        </li>
-                                    {% endif %}
-                                {% endfor %}
-                                
-                                <li class="page-item {{ currentPage >= totalPages ? 'disabled' : '' }}">
-                                    <a class="page-link page-link-modern" href="{{ path('app_parking_index', {page: currentPage + 1}|merge(filters)) }}">
-                                        <i class="fas fa-chevron-right"></i>
-                                    </a>
-                                </li>
-                            </ul>
-                        </nav>
+            <!-- Reviews -->
+            <div class="main-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="section-header mb-0">
+                        <div class="section-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h2 class="section-title">Avis clients</h2>
+                    </div>
+                    <button class="btn btn-outline-primary rounded-pill px-4" style="font-weight: 600;">
+                        Voir tout
+                    </button>
+                </div>
+                
+                <div class="rating-summary">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center">
+                            <div class="rating-number">4.8</div>
+                            <div class="rating-stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <div class="rating-count">Basé sur 120 avis</div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <div class="rating-bar-container">
+                                <span class="rating-bar-label">5 étoiles</span>
+                                <div class="rating-bar">
+                                    <div class="rating-bar-fill" style="width: 80%"></div>
+                                </div>
+                                <span style="color: #64748b; font-weight: 600; min-width: 40px; text-align: right;">96</span>
+                            </div>
+                            <div class="rating-bar-container">
+                                <span class="rating-bar-label">4 étoiles</span>
+                                <div class="rating-bar">
+                                    <div class="rating-bar-fill" style="width: 15%"></div>
+                                </div>
+                                <span style="color: #64748b; font-weight: 600; min-width: 40px; text-align: right;">18</span>
+                            </div>
+                            <div class="rating-bar-container">
+                                <span class="rating-bar-label">3 étoiles</span>
+                                <div class="rating-bar">
+                                    <div class="rating-bar-fill" style="width: 3%"></div>
+                                </div>
+                                <span style="color: #64748b; font-weight: 600; min-width: 40px; text-align: right;">4</span>
+                            </div>
+                            <div class="rating-bar-container">
+                                <span class="rating-bar-label">2 étoiles</span>
+                                <div class="rating-bar">
+                                    <div class="rating-bar-fill" style="width: 1%"></div>
+                                </div>
+                                <span style="color: #64748b; font-weight: 600; min-width: 40px; text-align: right;">1</span>
+                            </div>
+                            <div class="rating-bar-container">
+                                <span class="rating-bar-label">1 étoile</span>
+                                <div class="rating-bar">
+                                    <div class="rating-bar-fill" style="width: 1%"></div>
+                                </div>
+                                <span style="color: #64748b; font-weight: 600; min-width: 40px; text-align: right;">1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="booking-card">
+                <div class="text-center mb-3">
+                    <p class="price-label">Tarif horaire</p>
+                    <div class="price-tag-large">{{ parking.hourlyRate }}€</div>
+                    {% if parking.dailyRate %}
+                        <p class="price-daily mb-0">
+                            <i class="fas fa-tag"></i>
+                            {{ parking.dailyRate }}€ / jour
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="availability-card">
+                    <div class="availability-header">
+                        <span class="availability-label">Places disponibles</span>
+                        <span class="availability-count">{{ parking.availableSpaces }} / {{ parking.totalSpaces }}</span>
+                    </div>
+                    
+                    {% set occupancy = parking.occupancyRate %}
+                    <div class="progress-modern">
+                        <div class="progress-bar-modern {{ occupancy > 80 ? 'high' : (occupancy > 50 ? 'medium' : 'low') }}" 
+                             role="progressbar" 
+                             style="width: {{ occupancy }}%">
+                        </div>
+                    </div>
+                    
+                    {% if occupancy < 80 %}
+                        <div class="availability-status available">
+                            <i class="fas fa-bolt"></i>
+                            <strong>Disponibilité immédiate</strong>
+                        </div>
+                    {% elseif occupancy < 95 %}
+                        <div class="availability-status limited">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Peu de places restantes</strong>
+                        </div>
+                    {% else %}
+                        <div class="availability-status full">
+                            <i class="fas fa-times-circle"></i>
+                            <strong>Presque complet</strong>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if parking.availableSpaces > 0 %}
+                    {% if is_granted('ROLE_USER') %}
+                        <a href="{{ path('app_reservation_new', {parking: parking.id}) }}" class="btn btn-book-now">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Réserver maintenant
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-book-now">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Connectez-vous pour réserver
+                        </a>
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                Pas encore de compte ? 
+                                <a href="{{ path('app_register') }}" style="color: #667eea; font-weight: 600;">S'inscrire</a>
+                            </small>
+                        </div>
                     {% endif %}
                 {% else %}
-                    <div class="empty-state">
-                        <div class="empty-state-icon">
-                            <i class="fas fa-parking"></i>
-                        </div>
-                        <h3 class="empty-state-title">Aucun parking trouvé</h3>
-                        <p class="empty-state-text">
-                            Aucun parking ne correspond à vos critères de recherche.
-                        </p>
-                        <a href="{{ path('app_parking_index') }}" class="btn btn-search" style="max-width: 300px; margin: 0 auto; display: flex;">
-                            <i class="fas fa-redo"></i> Réinitialiser les filtres
-                        </a>
+                    <button class="btn btn-book-now btn-disabled" disabled>
+                        <i class="fas fa-ban me-2"></i>
+                        Complet
+                    </button>
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-bell"></i> Recevoir une notification quand une place se libère
+                        </small>
                     </div>
                 {% endif %}
+
+                <div class="help-section">
+                    <div class="help-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="help-text flex-grow-1">
+                        <h6>Besoin d'aide ?</h6>
+                        <a href="{{ path('app_contact') }}">Contactez le support</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

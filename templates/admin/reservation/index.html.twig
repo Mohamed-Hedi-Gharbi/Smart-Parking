@@ -1,0 +1,217 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des Réservations - Admin{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .reservations-admin-wrapper {
+        padding: 2rem 0;
+    }
+    
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    
+    .stats-grid-admin {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card-admin {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        border-left: 4px solid;
+        transition: all 0.3s;
+    }
+    
+    .stat-card-admin:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    
+    .stat-card-admin.pending { border-left-color: #f59e0b; }
+    .stat-card-admin.confirmed { border-left-color: #3b82f6; }
+    .stat-card-admin.active { border-left-color: #10b981; }
+    .stat-card-admin.completed { border-left-color: #6366f1; }
+    
+    .reservation-table-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    .table-header-admin {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .action-btn-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .btn-action {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    
+    .btn-approve {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+    }
+    
+    .btn-approve:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        color: white;
+    }
+    
+    .btn-reject {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        border: none;
+    }
+    
+    .btn-reject:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container reservations-admin-wrapper">
+    {# Header #}
+    <div class="admin-header">
+        <h1 class="mb-2">
+            <i class="fas fa-calendar-check"></i>
+            Gestion des Réservations
+        </h1>
+        <p class="mb-0 opacity-90">Approuvez ou rejetez les réservations en attente</p>
+    </div>
+
+    {# Stats #}
+    <div class="stats-grid-admin">
+        <div class="stat-card-admin pending">
+            <h6 class="text-muted mb-2">En attente</h6>
+            <h2 class="mb-0">{{ pendingCount|default(0) }}</h2>
+        </div>
+        <div class="stat-card-admin confirmed">
+            <h6 class="text-muted mb-2">Confirmées</h6>
+            <h2 class="mb-0">{{ confirmedCount|default(0) }}</h2>
+        </div>
+        <div class="stat-card-admin active">
+            <h6 class="text-muted mb-2">Actives</h6>
+            <h2 class="mb-0">{{ activeCount|default(0) }}</h2>
+        </div>
+        <div class="stat-card-admin completed">
+            <h6 class="text-muted mb-2">Complétées</h6>
+            <h2 class="mb-0">{{ completedCount|default(0) }}</h2>
+        </div>
+    </div>
+
+    {# Reservations Table #}
+    <div class="reservation-table-card">
+        <div class="table-header-admin">
+            <h5 class="mb-0">
+                <i class="fas fa-list"></i> Toutes les réservations
+            </h5>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Client</th>
+                        <th>Parking</th>
+                        <th>Dates</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if reservations is defined and reservations|length > 0 %}
+                        {% for reservation in reservations %}
+                            <tr>
+                                <td><code>{{ reservation.id|slice(0, 8) }}</code></td>
+                                <td>
+                                    <strong>{{ reservation.user.firstName }} {{ reservation.user.lastName }}</strong><br>
+                                    <small class="text-muted">{{ reservation.user.email }}</small>
+                                </td>
+                                <td>{{ reservation.parking.name }}</td>
+                                <td>
+                                    <small>
+                                        {{ reservation.startTime|date('d/m/Y H:i') }}<br>
+                                        {{ reservation.endTime|date('d/m/Y H:i') }}
+                                    </small>
+                                </td>
+                                <td><strong>{{ reservation.totalPrice }} TND</strong></td>
+                                <td>
+                                    {% if reservation.status == 'pending' %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% elseif reservation.status == 'confirmed' %}
+                                        <span class="badge bg-info">Confirmée</span>
+                                    {% elseif reservation.status == 'active' %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% elseif reservation.status == 'completed' %}
+                                        <span class="badge bg-secondary">Terminée</span>
+                                    {% elseif reservation.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Annulée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-btn-group">
+                                        {% if reservation.status == 'pending' %}
+                                            <form method="POST" action="{{ path('app_admin_reservation_approve', {id: reservation.id}) }}" style="display: inline;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('approve_reservation') }}">
+                                                <button type="submit" class="btn btn-action btn-approve" title="Approuver">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ path('app_admin_reservation_reject', {id: reservation.id}) }}" style="display: inline;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('reject_reservation') }}">
+                                                <button type="submit" class="btn btn-action btn-reject" title="Rejeter">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        <a href="{{ path('app_admin_reservation_show', {id: reservation.id}) }}" class="btn btn-action btn-outline-primary" title="Détails">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                                Aucune réservation pour le moment
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

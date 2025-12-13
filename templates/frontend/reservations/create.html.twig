@@ -150,7 +150,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold ps-1">Parking sélectionné</label>
                             <select class="form-select form-select-lg bg-gray-50" id="parking" name="parking_id" required>
-                                {% if parking is defined %}
+                                {% if parking is defined and parking is not null %}
                                     <option value="{{ parking.id }}" selected 
                                             data-hourly-rate="{{ parking.hourlyRate }}"
                                             data-name="{{ parking.name }}"
@@ -268,7 +268,7 @@
                 <div class="booking-summary-card">
                     <div class="summary-header">
                         <h5 class="fw-bold mb-1">Résumé de la commande</h5>
-                        <small class="text-muted" id="summaryParkingName">{{ parking.name ?? 'Sélectionnez un parking' }}</small>
+                        <small class="text-muted" id="summaryParkingName">{{ (parking is defined and parking is not null) ? parking.name : 'Sélectionnez un parking' }}</small>
                     </div>
                     
                     <div class="summary-body">
@@ -278,13 +278,13 @@
                             </div>
                             <div>
                                 <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Lieu</small>
-                                <span class="fw-bold text-dark" id="summaryAddress">{{ parking.city ?? '-' }}</span>
+                                <span class="fw-bold text-dark" id="summaryAddress">{{ (parking is defined and parking is not null) ? parking.city : '-' }}</span>
                             </div>
                         </div>
 
                         <div class="summary-row">
                             <span>Tarif horaire</span>
-                            <span class="fw-bold text-dark" id="summaryHourlyRate">{{ parking.hourlyRate ?? '0.00' }}€ /h</span>
+                            <span class="fw-bold text-dark" id="summaryHourlyRate">{{ (parking is defined and parking is not null) ? parking.hourlyRate : '0.00' }}TND /h</span>
                         </div>
                         <div class="summary-row">
                             <span>Durée estimée</span>
@@ -296,7 +296,7 @@
                                 <small class="text-muted d-block text-uppercase fw-bold">Total à payer</small>
                                 <span class="text-xs text-muted">Taxes incluses</span>
                             </div>
-                            <div class="total-price" id="totalPrice">0.00€</div>
+                            <div class="total-price" id="totalPrice">0.00TND</div>
                         </div>
 
                         <div class="mt-4">
@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             summaryParkingName.textContent = name;
             summaryAddress.textContent = city;
-            summaryHourlyRate.textContent = rate + '€ /h';
+            summaryHourlyRate.textContent = rate + 'TND /h';
         }
 
         // Calculate Duration & Price
@@ -367,12 +367,12 @@ document.addEventListener('DOMContentLoaded', function() {
             // Calculate Price
             const hourlyRate = parseFloat(selectedOption.getAttribute('data-hourly-rate') || 0);
             const totalPrice = (diffHours * hourlyRate).toFixed(2);
-            totalPriceDisplay.textContent = totalPrice + '€';
+            totalPriceDisplay.textContent = totalPrice + 'TND';
             
         } else {
             durationDisplay.textContent = '0h';
             summaryDuration.textContent = '-';
-            totalPriceDisplay.textContent = '0.00€';
+            totalPriceDisplay.textContent = '0.00TND';
             durationAlert.style.display = 'none';
         }
     }

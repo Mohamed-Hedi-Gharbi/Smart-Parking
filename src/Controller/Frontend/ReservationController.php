@@ -58,8 +58,12 @@ class ReservationController extends AbstractController
             return $this->handleReservationCreation($request);
         }
 
+        // Récupérer tous les parkings actifs pour la liste déroulante
+        $allParkings = $this->parkingRepository->findActive();
+
         return $this->render('frontend/reservations/create.html.twig', [
             'parking' => $parking,
+            'parkings' => $allParkings,
         ]);
     }
 
@@ -148,25 +152,63 @@ class ReservationController extends AbstractController
         try {
             $reservations = $this->reservationRepository->findByUser($user);
 
-            // Filtrer par statut si demandé
-            if ($status) {
-                $reservations = array_filter($reservations, fn($r) => $r->getStatus() === $status);
+            // Séparer les réservations par catégorie
+            $now = new \DateTimeImmutable();
+            $activeReservations = [];
+            $upcomingReservations = [];
+            $pastReservations = [];
+            $cancelledReservations = [];
+
+            foreach ($reservations as $reservation) {
+                try {
+                    $status = $reservation->getStatus();
+                    $startTime = $reservation->getStartTime();
+                    $endTime = $reservation->getEndTime();
+
+                    if ($status === 'cancelled') {
+                        $cancelledReservations[] = $reservation;
+                    } elseif ($status === 'active' || ($startTime <= $now && $endTime >= $now)) {
+                        $activeReservations[] = $reservation;
+                    } elseif ($startTime > $now) {
+                        $upcomingReservations[] = $reservation;
+                    } else {
+                        $pastReservations[] = $reservation;
+                    }
+                } catch (\Exception $e) {
+                    // Log l'erreur mais continue avec les autres réservations
+                    $this->logger->error('Erreur lors du traitement d\'une réservation', [
+                        'reservationId' => $reservation->getId(),
+                        'error' => $e->getMessage()
+                    ]);
+                }
             }
 
-            // Trier par date décroissante
-            usort($reservations, fn($a, $b) => $b->getStartTime() <=> $a->getStartTime());
-
             return $this->render('frontend/reservations/index.html.twig', [
-                'reservations' => $reservations,
-                'statusFilter' => $status,
+                'activeReservations' => $activeReservations,
+                'upcomingReservations' => $upcomingReservations,
+                'pastReservations' => $pastReservations,
+                'cancelledReservations' => $cancelledReservations,
+                'activeCount' => count($activeReservations),
+                'upcomingCount' => count($upcomingReservations),
             ]);
         } catch (\Exception $e) {
             $this->logger->error('Erreur lors de la récupération des réservations', [
-                'error' => $e->getMessage()
+                'userId' => $user->getId(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
 
-            $this->addFlash('error', 'Erreur lors du chargement des réservations');
-            return $this->redirectToRoute('app_dashboard');
+            // Afficher la page avec des tableaux vides plutôt que de rediriger
+            $this->addFlash('error', 'Erreur lors du chargement des réservations: ' . $e->getMessage());
+            
+            return $this->render('frontend/reservations/index.html.twig', [
+                'activeReservations' => [],
+                'upcomingReservations' => [],
+                'pastReservations' => [],
+                'cancelledReservations' => [],
+                'activeCount' => 0,
+                'upcomingCount' => 0,
+            ]);
         }
     }
 

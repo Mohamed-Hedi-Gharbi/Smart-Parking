@@ -2,111 +2,467 @@
 
 {% block title %}Mes Réservations - Smart Parking{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* ========================================
+       RESERVATIONS - DESIGN MODERNE
+    ======================================== */
+    
+    .reservations-wrapper {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        min-height: 100vh;
+        padding: 2rem 0 4rem;
+    }
+    
+    /* === HEADER === */
+    .page-header {
+        margin-bottom: 2.5rem;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #1a202c;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+    
+    .page-title-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        box-shadow: 0 10px 28px rgba(102, 126, 234, 0.35);
+        flex-shrink: 0;
+    }
+    
+    .page-subtitle {
+        color: #64748b;
+        font-size: 1.0625rem;
+        font-weight: 500;
+        margin: 0;
+    }
+    
+    .btn-new-reservation {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-new-reservation:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    /* === TABS === */
+    .tabs-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .nav-tabs-modern {
+        border: none;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .nav-tabs-modern .nav-item {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .nav-tabs-modern .nav-link {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        background: #f8fafc;
+        text-align: center;
+    }
+    
+    .nav-tabs-modern .nav-link i {
+        font-size: 1.125rem;
+    }
+    
+    .nav-tabs-modern .nav-link:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.03) 100%);
+        border-color: #667eea;
+        color: #667eea;
+        transform: translateY(-2px);
+    }
+    
+    .nav-tabs-modern .nav-link.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .nav-tabs-modern .nav-link .badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+    
+    .nav-tabs-modern .nav-link:not(.active) .badge {
+        background: #e2e8f0;
+        color: #64748b;
+    }
+    
+    /* === TAB CONTENT === */
+    .tab-content-modern {
+        margin-top: 2rem;
+    }
+    
+    /* === ALERT === */
+    .alert-modern {
+        background: white;
+        border: 2px solid #dbeafe;
+        border-left: 6px solid #3b82f6;
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
+    }
+    
+    .alert-modern i {
+        font-size: 1.5rem;
+        color: #3b82f6;
+    }
+    
+    .alert-modern-text {
+        color: #1e3a8a;
+        font-weight: 500;
+    }
+    
+    .alert-link-modern {
+        color: #667eea;
+        font-weight: 700;
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s ease;
+    }
+    
+    .alert-link-modern:hover {
+        color: #764ba2;
+        border-bottom-color: #764ba2;
+    }
+    
+    /* === STATS CARDS === */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        border-color: #667eea;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    
+    .stat-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+    
+    .stat-card-icon.active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    .stat-card-icon.upcoming {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    .stat-card-icon.past {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    }
+    
+    .stat-card-icon.cancelled {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    
+    .stat-card-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        line-height: 1;
+        color: #1a202c;
+    }
+    
+    .stat-card-label {
+        color: #64748b;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .page-header .d-flex {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 1rem;
+        }
+        
+        .btn-new-reservation {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .nav-tabs-modern .nav-item {
+            min-width: 100%;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="container py-4">
-    {# Page Header #}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1><i class="fas fa-calendar-check text-primary"></i> Mes Réservations</h1>
-            <p class="text-muted">Gérez toutes vos réservations de parking</p>
-        </div>
-        <a href="{{ path('app_parking_index') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Nouvelle réservation
-        </a>
-    </div>
-
-    {# Tabs #}
-    <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button">
-                <i class="fas fa-clock"></i> En cours ({{ activeCount ?? 0 }})
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
-                <i class="fas fa-calendar-alt"></i> À venir ({{ upcomingCount ?? 0 }})
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button">
-                <i class="fas fa-history"></i> Historique
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button">
-                <i class="fas fa-times-circle"></i> Annulées
-            </button>
-        </li>
-    </ul>
-
-    <div class="tab-content">
-        {# Active Reservations #}
-        <div class="tab-pane fade show active" id="active" role="tabpanel">
-            {% if activeReservations is defined and activeReservations|length > 0 %}
-                {% for reservation in activeReservations %}
-                    {{ include('frontend/reservations/_reservation_card.html.twig', {
-                        reservation: reservation,
-                        showActions: true
-                    }) }}
-                {% endfor %}
-            {% else %}
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> 
-                    Vous n'avez aucune réservation en cours.
-                    <a href="{{ path('app_parking_index') }}" class="alert-link">Trouver un parking</a>
+<div class="reservations-wrapper">
+    <div class="container">
+        {# Page Header #}
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title">
+                        <div class="page-title-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <span>Mes Réservations</span>
+                    </h1>
+                    <p class="page-subtitle">Gérez toutes vos réservations de parking en un seul endroit</p>
                 </div>
-            {% endif %}
+                <a href="{{ path('app_parking_index') }}" class="btn-new-reservation">
+                    <i class="fas fa-plus"></i>
+                    Nouvelle réservation
+                </a>
+            </div>
         </div>
 
-        {# Upcoming Reservations #}
-        <div class="tab-pane fade" id="upcoming" role="tabpanel">
-            {% if upcomingReservations is defined and upcomingReservations|length > 0 %}
-                {% for reservation in upcomingReservations %}
-                    {{ include('frontend/reservations/_reservation_card.html.twig', {
-                        reservation: reservation,
-                        showActions: true
-                    }) }}
-                {% endfor %}
-            {% else %}
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> 
-                    Vous n'avez aucune réservation à venir.
+        {# Stats Cards #}
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon active">
+                        <i class="fas fa-clock"></i>
+                    </div>
                 </div>
-            {% endif %}
+                <div class="stat-card-value">{{ activeCount|default(0) }}</div>
+                <div class="stat-card-label">En cours</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon upcoming">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ upcomingCount|default(0) }}</div>
+                <div class="stat-card-label">À venir</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon past">
+                        <i class="fas fa-history"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ pastReservations|default([])|length }}</div>
+                <div class="stat-card-label">Terminées</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon cancelled">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ cancelledReservations|default([])|length }}</div>
+                <div class="stat-card-label">Annulées</div>
+            </div>
         </div>
 
-        {# Past Reservations #}
-        <div class="tab-pane fade" id="past" role="tabpanel">
-            {% if pastReservations is defined and pastReservations|length > 0 %}
-                {% for reservation in pastReservations %}
-                    {{ include('frontend/reservations/_reservation_card.html.twig', {
-                        reservation: reservation,
-                        showActions: false
-                    }) }}
-                {% endfor %}
-            {% else %}
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> 
-                    Vous n'avez aucun historique de réservation.
-                </div>
-            {% endif %}
+        {# Tabs #}
+        <div class="tabs-container">
+            <ul class="nav nav-tabs-modern" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button">
+                        <i class="fas fa-clock"></i>
+                        <span>En cours</span>
+                        <span class="badge">{{ activeCount|default(0) }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>À venir</span>
+                        <span class="badge">{{ upcomingCount|default(0) }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button">
+                        <i class="fas fa-history"></i>
+                        <span>Historique</span>
+                        <span class="badge">{{ pastReservations|default([])|length }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button">
+                        <i class="fas fa-times-circle"></i>
+                        <span>Annulées</span>
+                        <span class="badge">{{ cancelledReservations|default([])|length }}</span>
+                    </button>
+                </li>
+            </ul>
         </div>
 
-        {# Cancelled Reservations #}
-        <div class="tab-pane fade" id="cancelled" role="tabpanel">
-            {% if cancelledReservations is defined and cancelledReservations|length > 0 %}
-                {% for reservation in cancelledReservations %}
-                    {{ include('frontend/reservations/_reservation_card.html.twig', {
-                        reservation: reservation,
-                        showActions: false
-                    }) }}
-                {% endfor %}
-            {% else %}
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> 
-                    Vous n'avez aucune réservation annulée.
-                </div>
-            {% endif %}
+        {# Tab Content #}
+        <div class="tab-content tab-content-modern">
+            {# Active Reservations #}
+            <div class="tab-pane fade show active" id="active" role="tabpanel">
+                {% if activeReservations|default([])|length > 0 %}
+                    {% for reservation in activeReservations %}
+                        {{ include('frontend/reservations/_reservation_card.html.twig', {
+                            reservation: reservation,
+                            showActions: true
+                        }) }}
+                    {% endfor %}
+                {% else %}
+                    <div class="alert-modern">
+                        <i class="fas fa-info-circle"></i>
+                        <div class="alert-modern-text">
+                            Vous n'avez aucune réservation en cours.
+                            <a href="{{ path('app_parking_index') }}" class="alert-link-modern">Trouver un parking maintenant</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Upcoming Reservations #}
+            <div class="tab-pane fade" id="upcoming" role="tabpanel">
+                {% if upcomingReservations|default([])|length > 0 %}
+                    {% for reservation in upcomingReservations %}
+                        {{ include('frontend/reservations/_reservation_card.html.twig', {
+                            reservation: reservation,
+                            showActions: true
+                        }) }}
+                    {% endfor %}
+                {% else %}
+                    <div class="alert-modern">
+                        <i class="fas fa-info-circle"></i>
+                        <div class="alert-modern-text">
+                            Vous n'avez aucune réservation à venir.
+                            <a href="{{ path('app_parking_index') }}" class="alert-link-modern">Réserver une place</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Past Reservations #}
+            <div class="tab-pane fade" id="past" role="tabpanel">
+                {% if pastReservations|default([])|length > 0 %}
+                    {% for reservation in pastReservations %}
+                        {{ include('frontend/reservations/_reservation_card.html.twig', {
+                            reservation: reservation,
+                            showActions: false
+                        }) }}
+                    {% endfor %}
+                {% else %}
+                    <div class="alert-modern">
+                        <i class="fas fa-info-circle"></i>
+                        <div class="alert-modern-text">
+                            Vous n'avez aucun historique de réservation.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Cancelled Reservations #}
+            <div class="tab-pane fade" id="cancelled" role="tabpanel">
+                {% if cancelledReservations|default([])|length > 0 %}
+                    {% for reservation in cancelledReservations %}
+                        {{ include('frontend/reservations/_reservation_card.html.twig', {
+                            reservation: reservation,
+                            showActions: false
+                        }) }}
+                    {% endfor %}
+                {% else %}
+                    <div class="alert-modern">
+                        <i class="fas fa-info-circle"></i>
+                        <div class="alert-modern-text">
+                            Vous n'avez aucune réservation annulée.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 </div>
