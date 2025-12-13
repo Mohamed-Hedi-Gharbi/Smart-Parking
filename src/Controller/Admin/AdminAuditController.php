@@ -53,7 +53,7 @@ class AdminAuditController extends AbstractController
             $offset = ($page - 1) * $limit;
             $logs = array_slice($logs, $offset, $limit);
 
-            return $this->render('admin/audit/index.html.twig', [
+            return $this->render('admin/audit.html.twig', [
                 'logs' => $logs,
                 'page' => $page,
                 'limit' => $limit,

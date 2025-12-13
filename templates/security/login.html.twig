@@ -1,92 +1,200 @@
-{% extends 'base.html.twig' %}
+{% extends 'layouts/auth.html.twig' %}
 
 {% block title %}Connexion - Smart Parking{% endblock %}
 
-{% block body %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow mt-5">
-                <div class="card-body p-5">
-                    <div class="text-center mb-4">
-                        <i class="fas fa-parking fa-3x text-primary mb-3"></i>
-                        <h2 class="card-title">Connexion</h2>
-                        <p class="text-muted">Accédez à votre espace personnel</p>
-                    </div>
+{% block auth_title %}Bon retour !{% endblock %}
+{% block auth_subtitle %}Connectez-vous pour accéder à votre compte{% endblock %}
 
-                    {% if error %}
-                        <div class="alert alert-danger">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            {{ error.messageKey|trans(error.messageData, 'security') }}
-                        </div>
-                    {% endif %}
-
-                    <form method="post" action="{{ path('app_login') }}">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">
-                                <i class="fas fa-envelope"></i> Adresse email
-                            </label>
-                            <input 
-                                type="email" 
-                                class="form-control form-control-lg" 
-                                id="email" 
-                                name="email" 
-                                value="{{ last_username }}" 
-                                required 
-                                autofocus
-                                placeholder="votre@email.com"
-                            >
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label">
-                                <i class="fas fa-lock"></i> Mot de passe
-                            </label>
-                            <input 
-                                type="password" 
-                                class="form-control form-control-lg" 
-                                id="password" 
-                                name="password" 
-                                required
-                                placeholder="Votre mot de passe"
-                            >
-                        </div>
-
-                        <div class="mb-3 form-check">
-                            <input 
-                                type="checkbox" 
-                                class="form-check-input" 
-                                id="remember_me" 
-                                name="_remember_me"
-                            >
-                            <label class="form-check-label" for="remember_me">
-                                Se souvenir de moi
-                            </label>
-                        </div>
-
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
-                            <i class="fas fa-sign-in-alt"></i> Se connecter
-                        </button>
-
-                        <div class="text-center">
-                            <a href="{{ path('app_forgot_password') }}" class="text-muted">
-                                <i class="fas fa-question-circle"></i> Mot de passe oublié ?
-                            </a>
-                        </div>
-                    </form>
+{% block content %}
+    {# Alert Messages #}
+    {% if error %}
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error.messageKey|trans(error.messageData, 'security') }}
+        </div>
+    {% endif %}
+    
+    {# Login Form #}
+    <form method="post" action="{{ path('app_login') }}" id="loginForm">
+        {# Email #}
+        <div class="form-group">
+            <label class="form-label" for="email">
+                Adresse email
+            </label>
+            {% if errors.email is defined %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ errors.email }}
                 </div>
-                <div class="card-footer text-center bg-light">
-                    <p class="mb-0">
-                        Pas encore de compte ?
-                        <a href="{{ path('app_register') }}" class="fw-bold">
-                            Inscrivez-vous gratuitement
-                        </a>
-                    </p>
-                </div>
+            {% endif %}
+            <div class="input-group">
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="form-control {{ errors.email is defined ? 'input-error' : '' }}" 
+                    placeholder="votre@email.com"
+                    value="{{ last_username }}"
+                    required
+                    autofocus
+                >
+                <i class="input-icon fas fa-envelope"></i>
             </div>
         </div>
+        
+        {# Password #}
+        <div class="form-group">
+            <label class="form-label" for="password">
+                Mot de passe
+            </label>
+            {% if errors.password is defined %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ errors.password }}
+                </div>
+            {% endif %}
+            <div class="input-group" style="position: relative;">
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="form-control {{ errors.password is defined ? 'input-error' : '' }}" 
+                    placeholder="••••••••"
+                    required
+                >
+                <i class="input-icon fas fa-lock"></i>
+                <button type="button" class="password-toggle" onclick="togglePassword()" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--gray-400); cursor: pointer; font-size: 1.1rem; z-index: 10;">
+                    <i class="fas fa-eye" id="toggleIcon"></i>
+                </button>
+            </div>
+        </div>
+        
+        {# Options #}
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" id="remember_me" name="_remember_me" style="width: 1.2rem; height: 1.2rem; cursor: pointer;">
+                <label for="remember_me" style="font-size: var(--text-sm); color: var(--gray-700); cursor: pointer; margin: 0;">
+                    Se souvenir de moi
+                </label>
+            </div>
+            <a href="{{ path('app_forgot_password') }}" style="font-size: var(--text-sm); color: var(--primary); font-weight: 600; text-decoration: none;">
+                Mot de passe oublié ?
+            </a>
+        </div>
+        
+        {# CSRF Token #}
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        
+        {# Submit Button #}
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-sign-in-alt"></i>
+            Se connecter
+        </button>
+    </form>
+    
+    {# Divider #}
+    <div style="display: flex; align-items: center; margin: 2rem 0; color: var(--gray-500); font-size: var(--text-sm);">
+        <div style="flex: 1; height: 1px; background: var(--gray-300);"></div>
+        <span style="padding: 0 1rem;">ou continuer avec</span>
+        <div style="flex: 1; height: 1px; background: var(--gray-300);"></div>
     </div>
-</div>
+    
+    {# Social Login #}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+        <button type="button" class="btn-social" onclick="alert('Connexion Google - À implémenter')" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem; font-weight: 600; border: 2px solid var(--gray-300); border-radius: var(--radius-lg); background: var(--white); cursor: pointer; transition: all var(--transition-fast);">
+            <i class="fab fa-google" style="color: #DB4437;"></i>
+            Google
+        </button>
+        <button type="button" class="btn-social" onclick="alert('Connexion Facebook - À implémenter')" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem; font-weight: 600; border: 2px solid var(--gray-300); border-radius: var(--radius-lg); background: var(--white); cursor: pointer; transition: all var(--transition-fast);">
+            <i class="fab fa-facebook-f" style="color: #4267B2;"></i>
+            Facebook
+        </button>
+    </div>
+    
+    {# Footer #}
+    <div class="auth-footer">
+        Vous n'avez pas de compte ? 
+        <a href="{{ path('app_register') }}">Inscrivez-vous gratuitement</a>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Toggle password visibility
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const toggleIcon = document.getElementById('toggleIcon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+    
+    // Auto-focus on email input
+    document.getElementById('email').focus();
+    
+    // Social login hover effect
+    document.querySelectorAll('.btn-social').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.borderColor = 'var(--primary)';
+            this.style.background = 'var(--gray-50)';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.borderColor = 'var(--gray-300)';
+            this.style.background = 'var(--white)';
+        });
+    });
+</script>
+
+<style>
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        font-size: var(--text-sm);
+    }
+    
+    .password-toggle:hover {
+        color: var(--primary) !important;
+    }
+    
+    /* Error Messages */
+    .error-message {
+        background: #fee;
+        color: #dc2626;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-left: 3px solid #dc2626;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    .error-message i {
+        font-size: 1rem;
+    }
+    
+    .input-error {
+        border-color: #dc2626 !important;
+    }
+    
+    .input-error:focus {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1) !important;
+    }
+</style>
 {% endblock %}

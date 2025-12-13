@@ -1,0 +1,618 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Places de {{ parking.name }} - Admin{% endblock %}
+
+{% block body %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div class="header-content">
+            <div>
+                <h1><i class="fas fa-th"></i> Gestion des Places - {{ parking.name }}</h1>
+                <nav class="breadcrumb">
+                    <a href="{{ path('app_admin_dashboard') }}">Dashboard</a>
+                    <span>/</span>
+                    <a href="{{ path('app_admin_parking_index') }}">Parkings</a>
+                    <span>/</span>
+                    <a href="{{ path('app_admin_parking_show', {id: parking.id}) }}">{{ parking.name }}</a>
+                    <span>/</span>
+                    <span>Places</span>
+                </nav>
+            </div>
+            <div class="header-actions">
+                <a href="{{ path('app_admin_parking_space_bulk_create', {parkingId: parking.id}) }}" class="btn btn-secondary">
+                    <i class="fas fa-layer-group"></i> Création en Masse
+                </a>
+                <a href="{{ path('app_admin_parking_space_new', {parkingId: parking.id}) }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nouvelle Place
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Flash -->
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> {{ message }}
+        </div>
+    {% endfor %}
+    
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i> {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Statistiques des Places -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-th"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">Total Places</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.available }}</div>
+                <div class="stat-label">Disponibles</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f56565 0%, #c53030 100%);">
+                <i class="fas fa-car"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.occupied }}</div>
+                <div class="stat-label">Occupées</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);">
+                <i class="fas fa-bookmark"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.reserved }}</div>
+                <div class="stat-label">Réservées</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%);">
+                <i class="fas fa-wrench"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.maintenance }}</div>
+                <div class="stat-label">En Maintenance</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des Places -->
+    <div class="content-card">
+        <div class="card-header">
+            <h2><i class="fas fa-list"></i> Liste des Places ({{ spaces|length }})</h2>
+        </div>
+
+        {% if spaces is empty %}
+            <div class="empty-state">
+                <i class="fas fa-th"></i>
+                <h3>Aucune place créée</h3>
+                <p>Commencez par créer des places pour ce parking</p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <a href="{{ path('app_admin_parking_space_new', {parkingId: parking.id}) }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Créer une place
+                    </a>
+                    <a href="{{ path('app_admin_parking_space_bulk_create', {parkingId: parking.id}) }}" class="btn btn-secondary">
+                        <i class="fas fa-layer-group"></i> Création en masse
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <div class="spaces-grid">
+                {% for space in spaces %}
+                    <div class="space-card status-{{ space.status }}">
+                        <div class="space-header">
+                            <div class="space-number">{{ space.spaceNumber }}</div>
+                            <div class="space-status">
+                                {% if space.status == 'available' %}
+                                    <span class="badge badge-success">Disponible</span>
+                                {% elseif space.status == 'occupied' %}
+                                    <span class="badge badge-danger">Occupée</span>
+                                {% elseif space.status == 'reserved' %}
+                                    <span class="badge badge-warning">Réservée</span>
+                                {% else %}
+                                    <span class="badge badge-info">Maintenance</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="space-info">
+                            <div class="info-row">
+                                <i class="fas fa-layer-group"></i>
+                                <span>Étage: {{ space.floor }}</span>
+                            </div>
+                            {% if space.section %}
+                                <div class="info-row">
+                                    <i class="fas fa-map-signs"></i>
+                                    <span>Section: {{ space.section }}</span>
+                                </div>
+                            {% endif %}
+                            {% if space.type %}
+                                <div class="info-row">
+                                    <i class="fas fa-tag"></i>
+                                    <span>Type: {{ space.type }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="space-features">
+                            {% if space.isHandicapAccessible %}
+                                <span class="feature-badge" title="Accessible PMR">
+                                    <i class="fas fa-wheelchair"></i>
+                                </span>
+                            {% endif %}
+                            {% if space.isEVCharging %}
+                                <span class="feature-badge" title="Borne de recharge">
+                                    <i class="fas fa-charging-station"></i>
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="space-actions">
+                            <a href="{{ path('app_admin_parking_space_edit', {id: space.id}) }}" 
+                               class="btn-icon btn-warning" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            
+                            <div class="status-dropdown">
+                                <button class="btn-icon btn-info" title="Changer le statut">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <button onclick="changeStatus('{{ space.id }}', 'available')">
+                                        <i class="fas fa-check-circle"></i> Disponible
+                                    </button>
+                                    <button onclick="changeStatus('{{ space.id }}', 'occupied')">
+                                        <i class="fas fa-car"></i> Occupée
+                                    </button>
+                                    <button onclick="changeStatus('{{ space.id }}', 'reserved')">
+                                        <i class="fas fa-bookmark"></i> Réservée
+                                    </button>
+                                    <button onclick="changeStatus('{{ space.id }}', 'maintenance')">
+                                        <i class="fas fa-wrench"></i> Maintenance
+                                    </button>
+                                </div>
+                            </div>
+
+                            <form method="post" action="{{ path('app_admin_parking_space_delete', {id: space.id}) }}" 
+                                  style="display: inline;" 
+                                  onsubmit="return confirm('Supprimer cette place ?');">
+                                <button type="submit" class="btn-icon btn-danger" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function changeStatus(spaceId, newStatus) {
+    if (!confirm('Changer le statut de cette place ?')) {
+        return;
+    }
+
+    fetch(`/admin/parking-spaces/${spaceId}/change-status`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `status=${newStatus}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Erreur lors du changement de statut');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Erreur lors du changement de statut');
+    });
+}
+</script>
+
+<style>
+.admin-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.header-content h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+
+.breadcrumb a {
+    color: white;
+    text-decoration: none;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.content-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.card-header {
+    margin-bottom: 1.5rem;
+}
+
+.card-header h2 {
+    color: #2d3748;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.spaces-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.space-card {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+}
+
+.space-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.space-card.status-available {
+    border-color: #48bb78;
+    background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+}
+
+.space-card.status-occupied {
+    border-color: #f56565;
+    background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+}
+
+.space-card.status-reserved {
+    border-color: #ed8936;
+    background: linear-gradient(135deg, #fffaf0 0%, #feebc8 100%);
+}
+
+.space-card.status-maintenance {
+    border-color: #ecc94b;
+    background: linear-gradient(135deg, #fffff0 0%, #fefcbf 100%);
+}
+
+.space-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+}
+
+.space-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.space-info {
+    margin-bottom: 1rem;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+    font-size: 0.9rem;
+}
+
+.info-row i {
+    color: #667eea;
+    width: 16px;
+}
+
+.space-features {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.feature-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: #667eea;
+    color: white;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.space-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+}
+
+.btn-icon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.status-dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    z-index: 10;
+    min-width: 150px;
+}
+
+.status-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu button {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s;
+    color: #2d3748;
+}
+
+.dropdown-menu button:hover {
+    background: #f7fafc;
+}
+
+.dropdown-menu button:first-child {
+    border-radius: 8px 8px 0 0;
+}
+
+.dropdown-menu button:last-child {
+    border-radius: 0 0 8px 8px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #48bb78;
+    color: white;
+}
+
+.badge-danger {
+    background: #f56565;
+    color: white;
+}
+
+.badge-warning {
+    background: #ed8936;
+    color: white;
+}
+
+.badge-info {
+    background: #ecc94b;
+    color: #744210;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.alert {
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.alert-success {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.alert-error {
+    background: #fed7d7;
+    color: #742a2a;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #cbd5e0;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #718096;
+    margin-bottom: 2rem;
+}
+</style>
+{% endblock %}

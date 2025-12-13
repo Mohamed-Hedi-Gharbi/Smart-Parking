@@ -6,11 +6,17 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{% block title %}Smart Parking{% endblock %}</title>
     
-    {# Favicon - SANS asset() #}
+    {# SEO Meta Tags #}
+    <meta name="description" content="{% block meta_description %}Smart Parking - La solution intelligente pour réserver votre place de parking{% endblock %}">
+    <meta name="keywords" content="parking, réservation, stationnement, smart parking">
+    
+    {# Favicon #}
     <link rel="icon" type="image/png" href="/images/favicon.png">
     
-    {# Bootstrap CSS #}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    {# Google Fonts - Inter & Outfit #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     {# Font Awesome #}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -21,152 +27,1232 @@
     {% block stylesheets %}{% endblock %}
 </head>
 <body>
-    {# Navigation #}
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="{{ path('app_home') }}">
-                <i class="fas fa-parking"></i> Smart Parking
+    {# Modern Navigation with Improved UX #}
+    {% block navbar %}
+    <nav class="navbar-modern" role="navigation" aria-label="Navigation principale">
+        <div class="navbar-container">
+            {# Logo & Brand #}
+            <a href="{{ path('app_home') }}" class="navbar-brand" aria-label="Retour à l'accueil">
+                <div class="brand-icon">
+                    <i class="fas fa-parking" aria-hidden="true"></i>
+                </div>
+                <span class="brand-text">Smart Parking</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_home') }}">
-                            <i class="fas fa-home"></i> Accueil
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_parking_index') }}">
-                            <i class="fas fa-map-marked-alt"></i> Parkings
-                        </a>
-                    </li>
-                    {% if is_granted('ROLE_USER') %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_reservation_index') }}">
-                                <i class="fas fa-calendar-check"></i> Mes Réservations
-                            </a>
-                        </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_help') }}">
-                            <i class="fas fa-question-circle"></i> Aide
-                        </a>
-                    </li>
-                </ul>
-                
-                <ul class="navbar-nav">
-                    {% if is_granted('ROLE_USER') %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle"></i> {{ app.user.firstName }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <a class="dropdown-item" href="{{ path('app_dashboard') }}">
-                                        <i class="fas fa-tachometer-alt"></i> Tableau de bord
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{{ path('app_user_profile') }}">
-                                        <i class="fas fa-user"></i> Mon profil
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{{ path('app_payment_index') }}">
-                                        <i class="fas fa-credit-card"></i> Mes paiements
-                                    </a>
-                                </li>
+            
+            {# Desktop Navigation #}
+            <div class="navbar-menu-desktop">
+                <a href="{{ path('app_home') }}" class="nav-link {% if app.request.get('_route') == 'app_home' %}active{% endif %}">
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <span>Accueil</span>
+                </a>
+                <a href="{{ path('app_parking_index') }}" class="nav-link {% if app.request.get('_route') starts with 'app_parking' %}active{% endif %}">
+                    <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                    <span>Parkings</span>
+                </a>
+                {% if is_granted('ROLE_USER') %}
+                    <a href="{{ path('app_reservation_index') }}" class="nav-link {% if app.request.get('_route') starts with 'app_reservation' %}active{% endif %}">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                        <span>Mes Réservations</span>
+                        {# Badge pour notifications (optionnel) #}
+                        {# <span class="nav-badge">3</span> #}
+                    </a>
+                {% endif %}
+            </div>
+            
+            {# User Actions #}
+            <div class="navbar-actions">
+                {% if is_granted('ROLE_USER') %}
+                    {# User Dropdown #}
+                    <div class="user-dropdown">
+                        <button class="user-dropdown-trigger" 
+                                type="button" 
+                                id="userDropdown" 
+                                aria-haspopup="true" 
+                                aria-expanded="false">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="user-name">{{ app.user.firstName }}</span>
+                            <i class="fas fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+                        </button>
+                        
+                        <ul class="dropdown-menu-modern" aria-labelledby="userDropdown">
+                            <li class="dropdown-header">
+                                <div class="user-info">
+                                    <div class="user-avatar-large">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div class="user-info-name">{{ app.user.firstName }} {{ app.user.lastName }}</div>
+                                        <div class="user-info-email">{{ app.user.email }}</div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item-modern" href="{{ path('app_dashboard') }}">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    <span>Tableau de bord</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item-modern" href="{{ path('app_user_profile') }}">
+                                    <i class="fas fa-user-circle"></i>
+                                    <span>Mon profil</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item-modern" href="{{ path('app_payment_index') }}">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Paiements</span>
+                                </a>
+                            </li>
+                            {% if is_granted('ROLE_ADMIN') %}
                                 <li><hr class="dropdown-divider"></li>
-                                {% if is_granted('ROLE_ADMIN') %}
-                                    <li>
-                                        <a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">
-                                            <i class="fas fa-shield-alt"></i> Administration
-                                        </a>
-                                    </li>
-                                    <li><hr class="dropdown-divider"></li>
-                                {% endif %}
                                 <li>
-                                    <a class="dropdown-item" href="{{ path('app_logout') }}">
-                                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                                    <a class="dropdown-item-modern admin-item" href="{{ path('app_admin_dashboard') }}">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <span>Administration</span>
                                     </a>
                                 </li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_login') }}">
-                                <i class="fas fa-sign-in-alt"></i> Connexion
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-outline-light ms-2" href="{{ path('app_register') }}">
-                                Inscription
-                            </a>
-                        </li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item-modern logout-item" href="{{ path('app_logout') }}">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Déconnexion</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="btn-nav btn-nav-ghost">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Connexion</span>
+                    </a>
+                    <a href="{{ path('app_register') }}" class="btn-nav btn-nav-primary">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Inscription</span>
+                    </a>
+                {% endif %}
+                
+                {# Mobile Menu Toggle #}
+                <button class="mobile-menu-toggle" 
+                        type="button" 
+                        aria-label="Ouvrir le menu"
+                        aria-expanded="false"
+                        aria-controls="mobileMenu">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+            </div>
+        </div>
+        
+        {# Mobile Menu #}
+        <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+            <div class="mobile-menu-content">
+                <a href="{{ path('app_home') }}" class="mobile-nav-link {% if app.request.get('_route') == 'app_home' %}active{% endif %}">
+                    <i class="fas fa-home"></i>
+                    <span>Accueil</span>
+                </a>
+                <a href="{{ path('app_parking_index') }}" class="mobile-nav-link {% if app.request.get('_route') starts with 'app_parking' %}active{% endif %}">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>Parkings</span>
+                </a>
+                {% if is_granted('ROLE_USER') %}
+                    <a href="{{ path('app_reservation_index') }}" class="mobile-nav-link {% if app.request.get('_route') starts with 'app_reservation' %}active{% endif %}">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Mes Réservations</span>
+                    </a>
+                    <hr class="mobile-divider">
+                    <a href="{{ path('app_dashboard') }}" class="mobile-nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                    <a href="{{ path('app_user_profile') }}" class="mobile-nav-link">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Mon profil</span>
+                    </a>
+                    <a href="{{ path('app_payment_index') }}" class="mobile-nav-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Paiements</span>
+                    </a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <hr class="mobile-divider">
+                        <a href="{{ path('app_admin_dashboard') }}" class="mobile-nav-link admin-link">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Administration</span>
+                        </a>
                     {% endif %}
-                </ul>
+                    <hr class="mobile-divider">
+                    <a href="{{ path('app_logout') }}" class="mobile-nav-link logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                {% else %}
+                    <hr class="mobile-divider">
+                    <a href="{{ path('app_login') }}" class="mobile-nav-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Connexion</span>
+                    </a>
+                    <a href="{{ path('app_register') }}" class="mobile-nav-link primary-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Inscription</span>
+                    </a>
+                {% endif %}
             </div>
         </div>
     </nav>
+    {% endblock %}
 
-    {# Flash Messages #}
-    <div class="container mt-3">
+    {# Flash Messages with Modern Design #}
+    <div class="flash-container">
         {% for label, messages in app.flashes %}
             {% for message in messages %}
-                <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
-                    <i class="fas fa-{{ label == 'success' ? 'check-circle' : (label == 'error' ? 'exclamation-circle' : 'info-circle') }}"></i>
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert-modern alert-{{ label == 'error' ? 'error' : label }}" role="alert">
+                    <div class="alert-icon">
+                        <i class="fas fa-{{ label == 'success' ? 'check-circle' : (label == 'error' ? 'exclamation-circle' : 'info-circle') }}"></i>
+                    </div>
+                    <div class="alert-content">
+                        <span>{{ message }}</span>
+                    </div>
+                    <button class="alert-close" aria-label="Fermer">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
             {% endfor %}
         {% endfor %}
     </div>
 
     {# Main Content #}
-    <main class="py-4">
+    <main class="main-content">
         {% block body %}{% endblock %}
     </main>
 
-    {# Footer #}
-    <footer class="bg-dark text-white mt-5 py-4">
+    {# Modern Footer #}
+    {% block footer %}
+    <footer class="footer-modern">
         <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <h5><i class="fas fa-parking"></i> Smart Parking</h5>
-                    <p>La solution intelligente pour votre stationnement</p>
-                </div>
-                <div class="col-md-4">
-                    <h5>Liens rapides</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="#" class="text-white-50">À propos</a></li>
-                        <li><a href="#" class="text-white-50">Contact</a></li>
-                        <li><a href="#" class="text-white-50">CGU</a></li>
-                        <li><a href="#" class="text-white-50">Confidentialité</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-4">
-                    <h5>Contactez-nous</h5>
-                    <p class="text-white-50">
-                        <i class="fas fa-envelope"></i> contact@smartparking.com<br>
-                        <i class="fas fa-phone"></i> +216 29 989 858
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-brand">
+                        <div class="brand-icon">
+                            <i class="fas fa-parking"></i>
+                        </div>
+                        <span class="brand-text">Smart Parking</span>
+                    </div>
+                    <p class="footer-description">
+                        La solution intelligente pour votre stationnement. Réservez votre place en quelques clics.
                     </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h4 class="footer-title">Navigation</h4>
+                    <a href="{{ path('app_home') }}" class="footer-link">Accueil</a>
+                    <a href="{{ path('app_parking_index') }}" class="footer-link">Trouver un parking</a>
+                    <a href="#" class="footer-link">Tarifs</a>
+                    <a href="#" class="footer-link">Comment ça marche</a>
+                </div>
+                
+                <div class="footer-col">
+                    <h4 class="footer-title">Légal</h4>
+                    <a href="#" class="footer-link">Conditions générales</a>
+                    <a href="#" class="footer-link">Politique de confidentialité</a>
+                    <a href="#" class="footer-link">Mentions légales</a>
+                    <a href="#" class="footer-link">Gestion des cookies</a>
+                </div>
+                
+                <div class="footer-col">
+                    <h4 class="footer-title">Contact</h4>
+                    <div class="contact-info">
+                        <a href="mailto:contact@smartparking.tn" class="contact-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>contact@smartparking.tn</span>
+                        </a>
+                        <a href="tel:+21629989858" class="contact-link">
+                            <i class="fas fa-phone"></i>
+                            <span>+216 29 989 858</span>
+                        </a>
+                        <div class="contact-link">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Tunis, Tunisie</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <hr class="bg-secondary">
-            <div class="text-center">
-                <p class="mb-0">&copy; {{ "now"|date("Y") }} Smart Parking. Tous droits réservés.</p>
+            
+            <div class="footer-bottom">
+                <p>&copy; {{ "now"|date("Y") }} Smart Parking. Tous droits réservés.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Aide</a>
+                    <a href="#">FAQ</a>
+                    <a href="#">Support</a>
+                </div>
             </div>
         </div>
     </footer>
-
-    {# Bootstrap JS #}
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% endblock %}
     
-    {# Custom JS - SANS asset() #}
+    {# Scripts #}
     <script src="/js/app.js"></script>
     
     {% block javascripts %}{% endblock %}
+    
+    <style>
+        /* ========================================
+           NAVBAR MODERNE - UX OPTIMISÉE
+        ======================================== */
+        
+        .navbar-modern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .navbar-modern.scrolled {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+            gap: 2rem;
+        }
+        
+        /* Brand/Logo */
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .navbar-brand:hover {
+            transform: translateY(-2px);
+        }
+        
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .brand-text {
+            font-family: var(--font-display, 'Outfit', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Desktop Navigation */
+        .navbar-menu-desktop {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: #4a5568;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .nav-link i {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .nav-link:hover {
+            background: rgba(102, 126, 234, 0.08);
+            color: #667eea;
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            color: #667eea;
+        }
+        
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 1.25rem;
+            right: 1.25rem;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px 2px 0 0;
+        }
+        
+        /* Badge pour notifications */
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 10px;
+            margin-left: -0.25rem;
+        }
+        
+        /* User Actions */
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+        
+        /* Boutons Navigation */
+        .btn-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-nav-ghost {
+            background: transparent;
+            color: #4a5568;
+        }
+        
+        .btn-nav-ghost:hover {
+            background: rgba(102, 126, 234, 0.08);
+            color: #667eea;
+        }
+        
+        .btn-nav-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-nav-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* User Dropdown */
+        .user-dropdown {
+            position: relative;
+        }
+        
+        .user-dropdown-trigger {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .user-dropdown-trigger:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .user-name {
+            font-size: 0.9375rem;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .dropdown-arrow {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            transition: transform 0.2s ease;
+        }
+        
+        .user-dropdown-trigger[aria-expanded="true"] .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        
+        /* Dropdown Menu */
+        .dropdown-menu-modern {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 280px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 0.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            list-style: none;
+            margin: 0;
+        }
+        
+        .user-dropdown.show .dropdown-menu-modern,
+        .dropdown-menu-modern.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-header {
+            padding: 1rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-avatar-large {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .user-info-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1a202c;
+        }
+        
+        .user-info-email {
+            font-size: 0.875rem;
+            color: #718096;
+            margin-top: 0.125rem;
+        }
+        
+        .dropdown-divider {
+            margin: 0.5rem 0;
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .dropdown-item-modern {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            color: #4a5568;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            font-size: 0.9375rem;
+        }
+        
+        .dropdown-item-modern i {
+            width: 20px;
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+        
+        .dropdown-item-modern:hover {
+            background: rgba(102, 126, 234, 0.08);
+            color: #667eea;
+        }
+        
+        .dropdown-item-modern.admin-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .dropdown-item-modern.logout-item:hover {
+            background: rgba(239, 68, 68, 0.08);
+            color: #ef4444;
+        }
+        
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+        
+        .mobile-menu-toggle:hover {
+            background: rgba(102, 126, 234, 0.08);
+        }
+        
+        .hamburger-line {
+            width: 24px;
+            height: 2.5px;
+            background: #4a5568;
+            border-radius: 2px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .mobile-menu-toggle[aria-expanded="true"] .hamburger-line:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+        
+        .mobile-menu-toggle[aria-expanded="true"] .hamburger-line:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .mobile-menu-toggle[aria-expanded="true"] .hamburger-line:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 72px;
+            left: 0;
+            right: 0;
+            background: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .mobile-menu[aria-hidden="false"] {
+            max-height: calc(100vh - 72px);
+            opacity: 1;
+            overflow-y: auto;
+        }
+        
+        .mobile-menu-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 12px;
+            color: #4a5568;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .mobile-nav-link i {
+            width: 24px;
+            font-size: 1.125rem;
+            opacity: 0.7;
+        }
+        
+        .mobile-nav-link:hover,
+        .mobile-nav-link.active {
+            background: rgba(102, 126, 234, 0.08);
+            color: #667eea;
+        }
+        
+        .mobile-nav-link.primary-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .mobile-nav-link.admin-link:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .mobile-nav-link.logout-link:hover {
+            background: rgba(239, 68, 68, 0.08);
+            color: #ef4444;
+        }
+        
+        .mobile-divider {
+            margin: 0.5rem 0;
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        /* ========================================
+           FLASH MESSAGES MODERNES
+        ======================================== */
+        
+        .flash-container {
+            position: fixed;
+            top: 88px;
+            right: 1.5rem;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-width: 420px;
+        }
+        
+        .alert-modern {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-left: 4px solid;
+            animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideOutRight {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        .alert-success {
+            border-left-color: #10b981;
+        }
+        
+        .alert-error {
+            border-left-color: #ef4444;
+        }
+        
+        .alert-info {
+            border-left-color: #3b82f6;
+        }
+        
+        .alert-warning {
+            border-left-color: #f59e0b;
+        }
+        
+        .alert-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .alert-success .alert-icon {
+            color: #10b981;
+        }
+        
+        .alert-error .alert-icon {
+            color: #ef4444;
+        }
+        
+        .alert-info .alert-icon {
+            color: #3b82f6;
+        }
+        
+        .alert-warning .alert-icon {
+            color: #f59e0b;
+        }
+        
+        .alert-content {
+            flex: 1;
+            font-size: 0.9375rem;
+            color: #1a202c;
+            line-height: 1.5;
+        }
+        
+        .alert-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .alert-close:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #475569;
+        }
+        
+        /* ========================================
+           MAIN CONTENT
+        ======================================== */
+        
+        .main-content {
+            margin-top: 72px;
+            min-height: calc(100vh - 72px);
+        }
+        
+        /* ========================================
+           FOOTER MODERNE
+        ======================================== */
+        
+        .footer-modern {
+            background: linear-gradient(to bottom, #1a202c 0%, #0f1419 100%);
+            color: #e2e8f0;
+            padding: 4rem 0 2rem;
+            margin-top: 4rem;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .footer-brand .brand-text {
+            color: white;
+        }
+        
+        .footer-description {
+            color: #94a3b8;
+            line-height: 1.6;
+            font-size: 0.9375rem;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 0.75rem;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .social-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .footer-title {
+            font-family: var(--font-display, 'Outfit', sans-serif);
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 0 1rem 0;
+        }
+        
+        .footer-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9375rem;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        
+        .footer-link:hover {
+            color: #667eea;
+            transform: translateX(4px);
+        }
+        
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9375rem;
+            transition: color 0.2s ease;
+        }
+        
+        .contact-link:hover {
+            color: #667eea;
+        }
+        
+        .contact-link i {
+            width: 20px;
+            color: #667eea;
+        }
+        
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .footer-bottom p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .footer-bottom-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .footer-bottom-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 0.2s ease;
+        }
+        
+        .footer-bottom-links a:hover {
+            color: #667eea;
+        }
+        
+        /* ========================================
+           RESPONSIVE DESIGN
+        ======================================== */
+        
+        @media (max-width: 1024px) {
+            .navbar-container {
+                padding: 0 1.5rem;
+            }
+            
+            .navbar-menu-desktop {
+                gap: 0.25rem;
+            }
+            
+            .nav-link {
+                padding: 0.5rem 1rem;
+            }
+            
+            .user-name {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar-container {
+                height: 64px;
+            }
+            
+            .navbar-menu-desktop,
+            .btn-nav {
+                display: none;
+            }
+            
+            .mobile-menu-toggle {
+                display: flex;
+            }
+            
+            .brand-text {
+                font-size: 1.25rem;
+            }
+            
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            
+            .flash-container {
+                right: 1rem;
+                left: 1rem;
+                max-width: none;
+                top: 80px;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .navbar-container {
+                padding: 0 1rem;
+            }
+            
+            .user-dropdown-trigger {
+                padding: 0.5rem;
+            }
+            
+            .dropdown-menu-modern {
+                min-width: 260px;
+            }
+        }
+        
+        /* Amélioration de l'accessibilité */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Mode sombre (optionnel) */
+        @media (prefers-color-scheme: dark) {
+            .navbar-modern {
+                background: rgba(26, 32, 44, 0.98);
+                border-bottom-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .nav-link {
+                color: #e2e8f0;
+            }
+            
+            .dropdown-menu-modern {
+                background: #1a202c;
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .alert-modern {
+                background: #1a202c;
+            }
+        }
+    </style>
+    
+    <script>
+        // Navigation et Interactions - Version corrigée
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // ==========================================
+            // DROPDOWN UTILISATEUR - FIX COMPLET
+            // ==========================================
+            const userDropdownTrigger = document.querySelector('.user-dropdown-trigger');
+            const userDropdown = document.querySelector('.user-dropdown');
+            const dropdownMenu = document.querySelector('.dropdown-menu-modern');
+            
+            if (userDropdownTrigger && dropdownMenu) {
+                // Toggle dropdown au clic
+                userDropdownTrigger.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                    
+                    // Toggle état
+                    this.setAttribute('aria-expanded', !isExpanded);
+                    
+                    if (!isExpanded) {
+                        // Ouvrir
+                        dropdownMenu.classList.add('show');
+                        userDropdown.classList.add('show');
+                    } else {
+                        // Fermer
+                        dropdownMenu.classList.remove('show');
+                        userDropdown.classList.remove('show');
+                    }
+                });
+                
+                // Fermer en cliquant en dehors
+                document.addEventListener('click', function(e) {
+                    if (!userDropdown.contains(e.target)) {
+                        dropdownMenu.classList.remove('show');
+                        userDropdown.classList.remove('show');
+                        userDropdownTrigger.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                
+                // Fermer au clic sur un lien du menu
+                const dropdownLinks = dropdownMenu.querySelectorAll('a');
+                dropdownLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        dropdownMenu.classList.remove('show');
+                        userDropdown.classList.remove('show');
+                        userDropdownTrigger.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+            
+            // ==========================================
+            // MOBILE MENU TOGGLE
+            // ==========================================
+            const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+            const mobileMenu = document.querySelector('.mobile-menu');
+            
+            if (mobileMenuToggle && mobileMenu) {
+                mobileMenuToggle.addEventListener('click', function() {
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                    this.setAttribute('aria-expanded', !isExpanded);
+                    mobileMenu.setAttribute('aria-hidden', isExpanded);
+                });
+                
+                // Fermer le menu mobile en cliquant sur un lien
+                const mobileLinks = mobileMenu.querySelectorAll('a');
+                mobileLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+                        mobileMenu.setAttribute('aria-hidden', 'true');
+                    });
+                });
+            }
+            
+            // ==========================================
+            // FLASH MESSAGES - AUTO-CLOSE
+            // ==========================================
+            const alertCloseButtons = document.querySelectorAll('.alert-close');
+            alertCloseButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const alert = this.closest('.alert-modern');
+                    alert.style.animation = 'slideOutRight 0.3s ease-out';
+                    setTimeout(() => alert.remove(), 300);
+                });
+            });
+            
+            // Auto-hide alerts after 5 seconds
+            const alerts = document.querySelectorAll('.alert-modern');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.animation = 'slideOutRight 0.3s ease-out';
+                    setTimeout(() => alert.remove(), 300);
+                }, 5000);
+            });
+            
+            // ==========================================
+            // NAVBAR SCROLL EFFECT
+            // ==========================================
+            let lastScroll = 0;
+            const navbar = document.querySelector('.navbar-modern');
+            
+            if (navbar) {
+                window.addEventListener('scroll', function() {
+                    const currentScroll = window.pageYOffset;
+                    
+                    if (currentScroll > 50) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                    
+                    lastScroll = currentScroll;
+                });
+            }
+        });
+    </script>
 </body>
-</html> 
+</html>

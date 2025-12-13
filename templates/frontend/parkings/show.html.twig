@@ -1,232 +1,728 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parking.name }} - Smart Parking{% endblock %}
+{% block title %}Parkings disponibles - Smart Parking{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* ========================================
+       PARKING INDEX - DESIGN MODERNE
+    ======================================== */
+    
+    .page-wrapper {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        min-height: 100vh;
+        padding: 2rem 0 4rem;
+    }
+    
+    /* === HEADER === */
+    .page-header {
+        margin-bottom: 2.5rem;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .page-title i {
+        color: #667eea;
+        font-size: 2.25rem;
+    }
+    
+    .page-subtitle {
+        color: #64748b;
+        font-size: 1.125rem;
+        font-weight: 500;
+        margin: 0;
+    }
+    
+    /* === FILTERS SIDEBAR === */
+    .filters-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        position: sticky;
+        top: 100px;
+    }
+    
+    .filters-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1.5rem;
+        color: white;
+    }
+    
+    .filters-header h5 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .filters-body {
+        padding: 2rem;
+    }
+    
+    .filter-section {
+        margin-bottom: 2rem;
+    }
+    
+    .filter-section:last-child {
+        margin-bottom: 0;
+    }
+    
+    .filter-label {
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 0.75rem;
+        font-size: 0.9375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .filter-label i {
+        color: #667eea;
+        font-size: 1rem;
+    }
+    
+    .form-select-modern {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .form-select-modern:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        background: white;
+        outline: none;
+    }
+    
+    .form-input-modern {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .form-input-modern:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        background: white;
+        outline: none;
+    }
+    
+    .form-check-modern {
+        padding: 0.75rem 1rem;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-check-modern:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.02);
+    }
+    
+    .form-check-modern .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 2px solid #cbd5e1;
+        cursor: pointer;
+    }
+    
+    .form-check-modern .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .form-check-modern .form-check-label {
+        font-weight: 600;
+        color: #1a202c;
+        margin-left: 0.75rem;
+        cursor: pointer;
+    }
+    
+    .form-check-modern .form-check-label i {
+        color: #667eea;
+        margin-right: 0.5rem;
+    }
+    
+    .btn-search {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        width: 100%;
+        margin-bottom: 0.75rem;
+    }
+    
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-reset {
+        background: white;
+        border: 2px solid #e2e8f0;
+        color: #64748b;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-reset:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #dc2626;
+    }
+    
+    /* === PARKING CARDS === */
+    .parking-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+        height: 100%;
+    }
+    
+    .parking-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        border-color: #667eea;
+    }
+    
+    .parking-card-body {
+        padding: 2rem;
+    }
+    
+    .parking-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .parking-title i {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.125rem;
+        flex-shrink: 0;
+    }
+    
+    .parking-location {
+        color: #64748b;
+        font-size: 0.9375rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.6;
+    }
+    
+    .parking-location i {
+        color: #667eea;
+        margin-right: 0.5rem;
+    }
+    
+    .availability-badge {
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8125rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin-bottom: 1rem;
+    }
+    
+    .availability-badge.available {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .availability-badge.full {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.15) 100%);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    .equipment-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+    
+    .equipment-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+    
+    .equipment-badge.camera {
+        background: rgba(59, 130, 246, 0.1);
+        color: #2563eb;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .equipment-badge.charging {
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .equipment-badge.lighting {
+        background: rgba(245, 158, 11, 0.1);
+        color: #d97706;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    
+    .price-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 16px;
+        margin-bottom: 1.25rem;
+    }
+    
+    .price-label {
+        font-size: 0.8125rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .price-value {
+        font-size: 2rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+    }
+    
+    .price-value small {
+        font-size: 1rem;
+        opacity: 0.7;
+    }
+    
+    .btn-details {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        width: 100%;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-details:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    /* === EMPTY STATE === */
+    .empty-state {
+        background: white;
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        color: #cbd5e1;
+        font-size: 3.5rem;
+    }
+    
+    .empty-state-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 0.75rem;
+    }
+    
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .empty-state-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+    
+    .empty-state-link:hover {
+        color: #5a67d8;
+        text-decoration: underline;
+    }
+    
+    /* === PAGINATION === */
+    .pagination-modern {
+        margin: 3rem 0 0;
+        gap: 0.5rem;
+    }
+    
+    .page-item {
+        margin: 0;
+    }
+    
+    .page-link-modern {
+        padding: 0.75rem 1.125rem;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        min-width: 44px;
+        text-align: center;
+    }
+    
+    .page-link-modern:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        color: #667eea;
+    }
+    
+    .page-item.active .page-link-modern {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .page-item.disabled .page-link-modern {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+    
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+        }
+        
+        .filters-card {
+            position: static;
+            margin-bottom: 2rem;
+        }
+        
+        .parking-card {
+            margin-bottom: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block body %}
-<div class="container py-4">
-    {# Breadcrumb #}
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
-            <li class="breadcrumb-item"><a href="{{ path('app_parking_index') }}">Parkings</a></li>
-            <li class="breadcrumb-item active">{{ parking.name }}</li>
-        </ol>
-    </nav>
+<div class="page-wrapper">
+    <div class="container">
+        {# Page Header #}
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-map-marked-alt"></i>
+                Parkings disponibles
+            </h1>
+            <p class="page-subtitle">
+                {% if totalResults is defined %}
+                    {{ totalResults }} parking(s) trouvé(s)
+                {% endif %}
+            </p>
+        </div>
 
-    <div class="row">
-        {# Main Content #}
-        <div class="col-md-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <h1 class="card-title">
-                        <i class="fas fa-parking text-primary"></i> {{ parking.name }}
-                    </h1>
-                    
-                    {# Status Badge #}
-                    {% if parking.isActive %}
-                        <span class="badge bg-success mb-3">
-                            <i class="fas fa-check-circle"></i> Actif
-                        </span>
-                    {% else %}
-                        <span class="badge bg-danger mb-3">
-                            <i class="fas fa-times-circle"></i> Inactif
-                        </span>
-                    {% endif %}
-
-                    {# Description #}
-                    {% if parking.description %}
-                        <p class="lead text-muted">{{ parking.description }}</p>
-                    {% endif %}
-
-                    <hr>
-
-                    {# Localisation #}
-                    <h4><i class="fas fa-map-marker-alt text-primary"></i> Localisation</h4>
-                    <p class="mb-3">
-                        <strong>{{ parking.address }}</strong><br>
-                        {{ parking.postalCode }} {{ parking.city }}<br>
-                        <a href="https://www.google.com/maps?q={{ parking.latitude }},{{ parking.longitude }}" 
-                           target="_blank" class="btn btn-sm btn-outline-primary mt-2">
-                            <i class="fas fa-map"></i> Voir sur Google Maps
-                        </a>
-                    </p>
-
-                    {# Horaires #}
-                    <h4><i class="fas fa-clock text-primary"></i> Horaires</h4>
-                    <p class="mb-3">
-                        Ouvert de <strong>{{ parking.openingTime|date('H:i') }}</strong> 
-                        à <strong>{{ parking.closingTime|date('H:i') }}</strong>
-                    </p>
-
-                    {# Tarifs #}
-                    <h4><i class="fas fa-euro-sign text-primary"></i> Tarifs</h4>
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <div class="card bg-light">
-                                <div class="card-body text-center">
-                                    <h6 class="text-muted">Tarif horaire</h6>
-                                    <h3 class="text-primary">{{ parking.hourlyRate }}€</h3>
-                                </div>
-                            </div>
-                        </div>
-                        {% if parking.dailyRate %}
-                            <div class="col-md-4">
-                                <div class="card bg-light">
-                                    <div class="card-body text-center">
-                                        <h6 class="text-muted">Tarif journalier</h6>
-                                        <h3 class="text-primary">{{ parking.dailyRate }}€</h3>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-                        {% if parking.monthlyRate %}
-                            <div class="col-md-4">
-                                <div class="card bg-light">
-                                    <div class="card-body text-center">
-                                        <h6 class="text-muted">Tarif mensuel</h6>
-                                        <h3 class="text-primary">{{ parking.monthlyRate }}€</h3>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
+        <div class="row">
+            {# Filters Sidebar #}
+            <div class="col-lg-3">
+                <div class="filters-card">
+                    <div class="filters-header">
+                        <h5>
+                            <i class="fas fa-filter"></i>
+                            Filtres
+                        </h5>
                     </div>
+                    <div class="filters-body">
+                        <form method="GET" action="{{ path('app_parking_index') }}">
+                            {# Ville #}
+                            <div class="filter-section">
+                                <label for="city" class="filter-label">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Ville
+                                </label>
+                                <select class="form-select form-select-modern" id="city" name="city">
+                                    <option value="">Toutes les villes</option>
+                                    {% if cities is defined %}
+                                        {% for cityOption in cities %}
+                                            <option value="{{ cityOption.city }}" {{ filters.city is defined and filters.city == cityOption.city ? 'selected' : '' }}>
+                                                {{ cityOption.city }}
+                                            </option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
 
-                    {# Équipements #}
-                    <h4><i class="fas fa-cogs text-primary"></i> Équipements et services</h4>
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <i class="fas fa-video {{ parking.hasCamera ? 'text-success' : 'text-muted' }}"></i>
-                            Vidéosurveillance
-                        </div>
-                        <div class="col-md-4">
-                            <i class="fas fa-lightbulb {{ parking.hasLighting ? 'text-success' : 'text-muted' }}"></i>
-                            Éclairage
-                        </div>
-                        <div class="col-md-4">
-                            <i class="fas fa-charging-station {{ parking.hasEVCharging ? 'text-success' : 'text-muted' }}"></i>
-                            Bornes électriques
-                        </div>
+                            {# Prix #}
+                            <div class="filter-section">
+                                <label class="filter-label">
+                                    <i class="fas fa-euro-sign"></i>
+                                    Prix horaire
+                                </label>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <input type="number" 
+                                               class="form-control form-input-modern" 
+                                               name="minPrice" 
+                                               placeholder="Min €" 
+                                               value="{{ filters.minPrice ?? '' }}" 
+                                               step="0.5">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" 
+                                               class="form-control form-input-modern" 
+                                               name="maxPrice" 
+                                               placeholder="Max €" 
+                                               value="{{ filters.maxPrice ?? '' }}" 
+                                               step="0.5">
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# Équipements #}
+                            <div class="filter-section">
+                                <label class="filter-label">
+                                    <i class="fas fa-cog"></i>
+                                    Équipements
+                                </label>
+                                <div class="form-check form-check-modern">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           id="hasCamera" 
+                                           name="hasCamera" 
+                                           {{ filters.hasCamera is defined and filters.hasCamera ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="hasCamera">
+                                        <i class="fas fa-video"></i> Vidéosurveillance
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-modern">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           id="hasEVCharging" 
+                                           name="hasEVCharging"
+                                           {{ filters.hasEVCharging is defined and filters.hasEVCharging ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="hasEVCharging">
+                                        <i class="fas fa-charging-station"></i> Borne électrique
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-modern" style="margin-bottom: 0;">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           id="availableOnly" 
+                                           name="availableOnly"
+                                           {{ filters.availableOnly is defined and filters.availableOnly ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="availableOnly">
+                                        <i class="fas fa-check-circle"></i> Disponible maintenant
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-search">
+                                <i class="fas fa-search"></i> Rechercher
+                            </button>
+                            <a href="{{ path('app_parking_index') }}" class="btn btn-reset">
+                                <i class="fas fa-times"></i> Réinitialiser
+                            </a>
+                        </form>
                     </div>
                 </div>
             </div>
-        </div>
 
-        {# Sidebar - Réservation #}
-        <div class="col-md-4">
-            <div class="card shadow-sm sticky-top" style="top: 20px;">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Réservation</h5>
-                </div>
-                <div class="card-body">
-                    {# Disponibilité #}
-                    <div class="mb-3">
-                        <h6>Disponibilité</h6>
-                        {% set occupancyRate = parking.occupancyRate|number_format(0) %}
-                        <div class="progress mb-2" style="height: 25px;">
-                            <div class="progress-bar {{ occupancyRate > 80 ? 'bg-danger' : (occupancyRate > 50 ? 'bg-warning' : 'bg-success') }}" 
-                                 style="width: {{ occupancyRate }}%">
-                                {{ occupancyRate }}% occupé
+            {# Parkings List #}
+            <div class="col-lg-9">
+                {% if parkings is defined and parkings|length > 0 %}
+                    <div class="row g-4">
+                        {% for parking in parkings %}
+                            <div class="col-md-6 col-xl-4">
+                                <div class="parking-card">
+                                    <div class="parking-card-body">
+                                        <h5 class="parking-title">
+                                            <i class="fas fa-parking"></i>
+                                            <span>{{ parking.name }}</span>
+                                        </h5>
+                                        
+                                        <p class="parking-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            {{ parking.address }}<br>
+                                            {{ parking.postalCode }} {{ parking.city }}
+                                        </p>
+
+                                        {# Disponibilité #}
+                                        {% if parking.availableSpaces > 0 %}
+                                            <span class="availability-badge available">
+                                                <i class="fas fa-check-circle"></i>
+                                                {{ parking.availableSpaces }} place(s) disponible(s)
+                                            </span>
+                                        {% else %}
+                                            <span class="availability-badge full">
+                                                <i class="fas fa-times-circle"></i>
+                                                Complet
+                                            </span>
+                                        {% endif %}
+
+                                        {# Équipements #}
+                                        <div class="equipment-badges">
+                                            {% if parking.hasCamera %}
+                                                <span class="equipment-badge camera">
+                                                    <i class="fas fa-video"></i>
+                                                    Caméras
+                                                </span>
+                                            {% endif %}
+                                            {% if parking.hasEVCharging %}
+                                                <span class="equipment-badge charging">
+                                                    <i class="fas fa-charging-station"></i>
+                                                    Borne élec.
+                                                </span>
+                                            {% endif %}
+                                            {% if parking.hasLighting %}
+                                                <span class="equipment-badge lighting">
+                                                    <i class="fas fa-lightbulb"></i>
+                                                    Éclairage
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        {# Prix #}
+                                        <div class="price-section">
+                                            <div>
+                                                <div class="price-label">À partir de</div>
+                                                <div class="price-value">{{ parking.hourlyRate }}€<small>/h</small></div>
+                                            </div>
+                                        </div>
+
+                                        <a href="{{ path('app_parking_show', {id: parking.id}) }}" class="btn-details">
+                                            <i class="fas fa-info-circle"></i> Voir les détails
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <p class="mb-0">
-                            <strong class="text-{{ parking.availableSpaces > 0 ? 'success' : 'danger' }}">
-                                {{ parking.availableSpaces }} / {{ parking.totalSpaces }} places disponibles
-                            </strong>
-                        </p>
+                        {% endfor %}
                     </div>
 
-                    {# Stats supplémentaires #}
-                    {% if totalSpaces is defined %}
-                        <div class="mb-3">
-                            <small class="text-muted">
-                                <i class="fas fa-info-circle"></i> Statistiques:
-                            </small>
-                            <ul class="list-unstyled small">
-                                {% if handicapSpaces is defined and handicapSpaces > 0 %}
-                                    <li><i class="fas fa-wheelchair"></i> {{ handicapSpaces }} places handicapés</li>
-                                {% endif %}
-                                {% if evSpaces is defined and evSpaces > 0 %}
-                                    <li><i class="fas fa-charging-station"></i> {{ evSpaces }} places avec borne</li>
-                                {% endif %}
+                    {# Pagination #}
+                    {% if totalPages is defined and totalPages > 1 %}
+                        <nav aria-label="Navigation des pages" class="mt-4">
+                            <ul class="pagination pagination-modern justify-content-center">
+                                <li class="page-item {{ currentPage <= 1 ? 'disabled' : '' }}">
+                                    <a class="page-link page-link-modern" href="{{ path('app_parking_index', {page: currentPage - 1}|merge(filters)) }}">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                                
+                                {% for page in 1..totalPages %}
+                                    {% if page == currentPage %}
+                                        <li class="page-item active">
+                                            <span class="page-link page-link-modern">{{ page }}</span>
+                                        </li>
+                                    {% elseif page <= 3 or page > totalPages - 3 or (page >= currentPage - 1 and page <= currentPage + 1) %}
+                                        <li class="page-item">
+                                            <a class="page-link page-link-modern" href="{{ path('app_parking_index', {page: page}|merge(filters)) }}">
+                                                {{ page }}
+                                            </a>
+                                        </li>
+                                    {% elseif page == currentPage - 2 or page == currentPage + 2 %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link page-link-modern">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                <li class="page-item {{ currentPage >= totalPages ? 'disabled' : '' }}">
+                                    <a class="page-link page-link-modern" href="{{ path('app_parking_index', {page: currentPage + 1}|merge(filters)) }}">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
                             </ul>
-                        </div>
+                        </nav>
                     {% endif %}
-
-                    <hr>
-
-                    {# Bouton de réservation #}
-                    {% if parking.availableSpaces > 0 %}
-                        {% if is_granted('ROLE_USER') %}
-                            <a href="{{ path('app_reservation_new', {parking: parking.id}) }}" 
-                               class="btn btn-success btn-lg w-100">
-                                <i class="fas fa-calendar-plus"></i> Réserver maintenant
-                            </a>
-                        {% else %}
-                            <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg w-100">
-                                <i class="fas fa-sign-in-alt"></i> Se connecter pour réserver
-                            </a>
-                            <p class="text-center text-muted mt-2 mb-0">
-                                <small>
-                                    Pas de compte ? 
-                                    <a href="{{ path('app_register') }}">S'inscrire</a>
-                                </small>
-                            </p>
-                        {% endif %}
-                    {% else %}
-                        <button class="btn btn-secondary btn-lg w-100" disabled>
-                            <i class="fas fa-times-circle"></i> Complet
-                        </button>
-                    {% endif %}
-                </div>
-            </div>
-
-            {# Contact #}
-            <div class="card shadow-sm mt-3">
-                <div class="card-body">
-                    <h6 class="card-title">
-                        <i class="fas fa-question-circle text-primary"></i> Besoin d'aide ?
-                    </h6>
-                    <p class="card-text small">
-                        Contactez notre service client pour toute question sur ce parking.
-                    </p>
-                    <a href="{{ path('app_contact') }}" class="btn btn-outline-primary btn-sm w-100">
-                        <i class="fas fa-envelope"></i> Nous contacter
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {# Carte (optionnel si vous avez une API maps) #}
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-map text-primary"></i> Plan d'accès</h5>
-                </div>
-                <div class="card-body">
-                    <div id="map" style="height: 400px; background-color: #e9ecef; display: flex; align-items: center; justify-content: center;">
-                        <div class="text-center">
-                            <i class="fas fa-map-marked-alt fa-3x text-muted mb-3"></i>
-                            <p class="text-muted">
-                                Coordonnées GPS: {{ parking.latitude }}, {{ parking.longitude }}
-                            </p>
-                            <a href="https://www.google.com/maps?q={{ parking.latitude }},{{ parking.longitude }}" 
-                               target="_blank" class="btn btn-primary">
-                                <i class="fas fa-external-link-alt"></i> Ouvrir dans Google Maps
-                            </a>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-parking"></i>
                         </div>
+                        <h3 class="empty-state-title">Aucun parking trouvé</h3>
+                        <p class="empty-state-text">
+                            Aucun parking ne correspond à vos critères de recherche.
+                        </p>
+                        <a href="{{ path('app_parking_index') }}" class="btn btn-search" style="max-width: 300px; margin: 0 auto; display: flex;">
+                            <i class="fas fa-redo"></i> Réinitialiser les filtres
+                        </a>
                     </div>
-                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block javascripts %}
-<script>
-    // Ici vous pouvez ajouter Google Maps API ou Leaflet pour afficher la carte
-    console.log('Parking coordinates:', {{ parking.latitude }}, {{ parking.longitude }});
-</script>
 {% endblock %}

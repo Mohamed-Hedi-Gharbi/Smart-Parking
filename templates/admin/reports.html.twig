@@ -1,0 +1,190 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapports & Analytics - Admin{% endblock %}
+
+{% block body %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div class="header-content">
+            <div>
+                <h1><i class="fas fa-chart-bar"></i> Rapports & Analytics</h1>
+                <nav class="breadcrumb">
+                    <a href="{{ path('app_admin_dashboard') }}">Dashboard</a>
+                    <span>/</span>
+                    <span>Rapports</span>
+                </nav>
+            </div>
+            <div class="header-actions">
+                <span class="period-badge">
+                    <i class="fas fa-calendar-alt"></i> {{ period }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Réservations -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar-check"></i>
+                        Statistiques Réservations
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-primary">{{ reservationStats.total }}</h3>
+                                <div class="text-muted small">Total Réservations</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-success">{{ reservationStats.confirmed }}</h3>
+                                <div class="text-muted small">Confirmées</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-info">{{ reservationStats.completed }}</h3>
+                                <div class="text-muted small">Terminées</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-danger">{{ reservationStats.cancelled }}</h3>
+                                <div class="text-muted small">Annulées</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Paiements -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-credit-card"></i>
+                        Statistiques Paiements
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-primary">{{ paymentStats.total }}</h3>
+                                <div class="text-muted small">Total Transactions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-success">{{ paymentStats.completed }}</h3>
+                                <div class="text-muted small">Réussies</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-danger">{{ paymentStats.failed }}</h3>
+                                <div class="text-muted small">Échouées</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="stat-box bg-light p-3 rounded text-center">
+                                <h3 class="text-warning">{{ paymentStats.totalAmount|number_format(2, ',', ' ') }} €</h3>
+                                <div class="text-muted small">Volume Total</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+
+.breadcrumb a {
+    color: white;
+    text-decoration: none;
+}
+
+.period-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    backdrop-filter: blur(5px);
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+}
+
+.card-header {
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.stat-box {
+    transition: transform 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-5px);
+}
+
+.stat-box h3 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.text-primary { color: #4e73df !important; }
+.text-success { color: #1cc88a !important; }
+.text-info { color: #36b9cc !important; }
+.text-danger { color: #e74a3b !important; }
+.text-warning { color: #f6c23e !important; }
+</style>
+{% endblock %}

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Smart Parking - Maquette Moderne</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="/css/design-system.css">
+    
+    <style>
+        /* ========================================
+           CUSTOM STYLES FOR DEMO
+           ======================================== */
+        
+        /* === Navigation === */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: var(--z-fixed);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-md);
+            padding: 1rem 0;
+        }
+        
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-display);
+            font-size: var(--text-2xl);
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .navbar-link {
+            font-weight: 600;
+            color: var(--gray-700);
+            transition: color var(--transition-fast);
+        }
+        
+        .navbar-link:hover {
+            color: var(--primary);
+        }
+        
+        /* === Hero Section === */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            padding-top: 80px;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            color: var(--white);
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--white);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hero-subtitle {
+            font-size: var(--text-xl);
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+        
+        .hero-image {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-image img {
+            width: 100%;
+            max-width: 600px;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-2xl);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        /* === Search Section === */
+        .search-section {
+            margin-top: -80px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .search-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-2xl);
+            padding: 2rem;
+            box-shadow: var(--shadow-2xl);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        /* === Feature Cards === */
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+            border: 2px solid transparent;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-light);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-full);
+            background: var(--gradient-primary);
+            color: var(--white);
+            font-size: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* === Parking Cards === */
+        .parking-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+        }
+        
+        .parking-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-2xl);
+        }
+        
+        .parking-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .parking-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+        
+        .parking-card:hover .parking-image img {
+            transform: scale(1.1);
+        }
+        
+        .parking-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--success);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .parking-content {
+            padding: 1.5rem;
+        }
+        
+        .parking-title {
+            font-size: var(--text-xl);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--gray-900);
+        }
+        
+        .parking-location {
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .parking-features {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .parking-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        .price-value {
+            font-size: var(--text-2xl);
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* === Stats Section === */
+        .stats-section {
+            background: var(--gradient-primary);
+            color: var(--white);
+            padding: 4rem 0;
+        }
+        
+        .stat-card {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: var(--text-5xl);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: var(--text-lg);
+            opacity: 0.9;
+        }
+        
+        /* === CTA Section === */
+        .cta-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: var(--white);
+            padding: 5rem 0;
+            text-align: center;
+        }
+        
+        .cta-title {
+            font-size: var(--text-4xl);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--white);
+        }
+        
+        /* === Footer === */
+        .footer {
+            background: var(--gray-900);
+            color: var(--gray-300);
+            padding: 3rem 0 1rem;
+        }
+        
+        .footer-title {
+            color: var(--white);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-link {
+            color: var(--gray-400);
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color var(--transition-fast);
+        }
+        
+        .footer-link:hover {
+            color: var(--primary-light);
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--gray-800);
+            text-align: center;
+        }
+        
+        /* === Responsive === */
+        @media (max-width: 768px) {
+            .navbar-menu {
+                display: none;
+            }
+            
+            .hero {
+                text-align: center;
+            }
+            
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="#" class="navbar-brand">
+                    <i class="fas fa-parking"></i>
+                    Smart Parking
+                </a>
+                
+                <ul class="navbar-menu">
+                    <li><a href="#accueil" class="navbar-link">Accueil</a></li>
+                    <li><a href="#parkings" class="navbar-link">Parkings</a></li>
+                    <li><a href="#fonctionnalites" class="navbar-link">Fonctionnalités</a></li>
+                    <li><a href="#" class="navbar-link">Aide</a></li>
+                </ul>
+                
+                <div class="flex gap-2">
+                    <a href="#" class="btn btn-ghost">Connexion</a>
+                    <a href="#" class="btn btn-primary">Inscription</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section id="accueil" class="hero">
+        <div class="container">
+            <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div class="hero-content animate-fade-in">
+                    <h1 class="hero-title">
+                        Trouvez votre place de parking en un clic
+                    </h1>
+                    <p class="hero-subtitle">
+                        La solution intelligente pour réserver votre stationnement. 
+                        Simple, rapide et sécurisé.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#search" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-search"></i>
+                            Trouver un parking
+                        </a>
+                        <a href="#" class="btn btn-outline btn-lg" style="color: white; border-color: white;">
+                            <i class="fas fa-play-circle"></i>
+                            Voir la démo
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="hero-image animate-slide-in">
+                    <img src="C:/Users/moham/.gemini/antigravity/brain/84a765ef-add1-4686-aef3-36113239b2eb/modern_parking_hero_1765568622109.png" alt="Smart Parking">
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Search Section -->
+    <section id="search" class="search-section">
+        <div class="container">
+            <div class="search-card">
+                <h3 class="text-2xl font-bold mb-4">
+                    <i class="fas fa-map-marker-alt text-primary"></i>
+                    Rechercher un parking
+                </h3>
+                
+                <form class="search-form">
+                    <div class="form-group">
+                        <label class="form-label">Ville</label>
+                        <select class="form-control form-select">
+                            <option>Toutes les villes</option>
+                            <option>Tunis</option>
+                            <option>Sfax</option>
+                            <option>Sousse</option>
+                            <option>Ariana</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" value="2025-12-12">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Heure</label>
+                        <input type="time" class="form-control" value="14:00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Durée</label>
+                        <select class="form-control form-select">
+                            <option>1 heure</option>
+                            <option>2 heures</option>
+                            <option>4 heures</option>
+                            <option>1 jour</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" style="opacity: 0;">Action</label>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-search"></i>
+                            Rechercher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="fonctionnalites" class="p-6" style="padding: 5rem 0;">
+        <div class="container">
+            <div class="text-center mb-6">
+                <h2 class="text-4xl font-bold mb-3">Pourquoi choisir Smart Parking ?</h2>
+                <p class="text-xl text-gray-600">Des fonctionnalités pensées pour votre confort</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Gain de temps</h3>
+                    <p class="text-gray-600">
+                        Réservez votre place en avance et économisez du temps de recherche
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: var(--gradient-success);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">100% Sécurisé</h3>
+                    <p class="text-gray-600">
+                        Parkings surveillés 24/7 avec caméras et système de sécurité
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: var(--gradient-secondary);">
+                        <i class="fas fa-euro-sign"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Meilleurs prix</h3>
+                    <p class="text-gray-600">
+                        Tarifs compétitifs et transparents sans frais cachés
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: var(--gradient-sunset);">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Application mobile</h3>
+                    <p class="text-gray-600">
+                        Gérez vos réservations depuis votre smartphone
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: var(--gradient-ocean);">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Notifications</h3>
+                    <p class="text-gray-600">
+                        Recevez des alertes pour vos réservations et rappels
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: var(--gradient-purple);">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Support 24/7</h3>
+                    <p class="text-gray-600">
+                        Une équipe disponible pour vous aider à tout moment
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Parkings Section -->
+    <section id="parkings" class="bg-gray-50" style="padding: 5rem 0;">
+        <div class="container">
+            <div class="text-center mb-6">
+                <h2 class="text-4xl font-bold mb-3">Parkings populaires</h2>
+                <p class="text-xl text-gray-600">Découvrez nos parkings les plus réservés</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Parking Card 1 -->
+                <div class="parking-card">
+                    <div class="parking-image">
+                        <img src="C:/Users/moham/.gemini/antigravity/brain/84a765ef-add1-4686-aef3-36113239b2eb/parking_space_available_1765568639084.png" alt="Parking Centre Ville">
+                        <div class="parking-badge">
+                            <i class="fas fa-check-circle"></i> 45 places
+                        </div>
+                    </div>
+                    <div class="parking-content">
+                        <h3 class="parking-title">Parking Centre Ville</h3>
+                        <p class="parking-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Avenue Habib Bourguiba, Tunis
+                        </p>
+                        <div class="parking-features">
+                            <span class="badge badge-primary">
+                                <i class="fas fa-camera"></i> Surveillé
+                            </span>
+                            <span class="badge badge-success">
+                                <i class="fas fa-wifi"></i> WiFi
+                            </span>
+                            <span class="badge badge-info">
+                                <i class="fas fa-charging-station"></i> Borne électrique
+                            </span>
+                        </div>
+                        <div class="parking-price">
+                            <div>
+                                <div class="text-sm text-gray-600">À partir de</div>
+                                <div class="price-value">3.5 TND/h</div>
+                            </div>
+                            <a href="#" class="btn btn-primary">
+                                Réserver
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Parking Card 2 -->
+                <div class="parking-card">
+                    <div class="parking-image">
+                        <img src="C:/Users/moham/.gemini/antigravity/brain/84a765ef-add1-4686-aef3-36113239b2eb/secure_parking_camera_1765568654253.png" alt="Parking Gare">
+                        <div class="parking-badge" style="background: var(--warning);">
+                            <i class="fas fa-exclamation-circle"></i> 12 places
+                        </div>
+                    </div>
+                    <div class="parking-content">
+                        <h3 class="parking-title">Parking Gare Centrale</h3>
+                        <p class="parking-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Place de la Gare, Tunis
+                        </p>
+                        <div class="parking-features">
+                            <span class="badge badge-primary">
+                                <i class="fas fa-camera"></i> Surveillé
+                            </span>
+                            <span class="badge badge-warning">
+                                <i class="fas fa-car-side"></i> Couvert
+                            </span>
+                        </div>
+                        <div class="parking-price">
+                            <div>
+                                <div class="text-sm text-gray-600">À partir de</div>
+                                <div class="price-value">2.8 TND/h</div>
+                            </div>
+                            <a href="#" class="btn btn-primary">
+                                Réserver
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Parking Card 3 -->
+                <div class="parking-card">
+                    <div class="parking-image">
+                        <img src="C:/Users/moham/.gemini/antigravity/brain/84a765ef-add1-4686-aef3-36113239b2eb/modern_parking_hero_1765568622109.png" alt="Parking Aéroport">
+                        <div class="parking-badge">
+                            <i class="fas fa-check-circle"></i> 120 places
+                        </div>
+                    </div>
+                    <div class="parking-content">
+                        <h3 class="parking-title">Parking Aéroport</h3>
+                        <p class="parking-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Aéroport Tunis-Carthage
+                        </p>
+                        <div class="parking-features">
+                            <span class="badge badge-primary">
+                                <i class="fas fa-camera"></i> Surveillé
+                            </span>
+                            <span class="badge badge-success">
+                                <i class="fas fa-shuttle-van"></i> Navette
+                            </span>
+                            <span class="badge badge-info">
+                                <i class="fas fa-clock"></i> 24/7
+                            </span>
+                        </div>
+                        <div class="parking-price">
+                            <div>
+                                <div class="text-sm text-gray-600">À partir de</div>
+                                <div class="price-value">5.0 TND/h</div>
+                            </div>
+                            <a href="#" class="btn btn-primary">
+                                Réserver
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-6">
+                <a href="#" class="btn btn-outline btn-lg">
+                    Voir tous les parkings
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="stat-card">
+                    <div class="stat-value">
+                        <i class="fas fa-parking"></i> 150+
+                    </div>
+                    <div class="stat-label">Parkings disponibles</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value">
+                        <i class="fas fa-users"></i> 50K+
+                    </div>
+                    <div class="stat-label">Utilisateurs actifs</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value">
+                        <i class="fas fa-calendar-check"></i> 200K+
+                    </div>
+                    <div class="stat-label">Réservations</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value">
+                        <i class="fas fa-star"></i> 4.9/5
+                    </div>
+                    <div class="stat-label">Note moyenne</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title">Prêt à commencer ?</h2>
+            <p class="text-xl mb-4">
+                Inscrivez-vous gratuitement et réservez votre première place dès maintenant
+            </p>
+            <div class="flex gap-3 justify-center">
+                <a href="#" class="btn btn-lg" style="background: white; color: var(--primary);">
+                    <i class="fas fa-user-plus"></i>
+                    Créer un compte gratuit
+                </a>
+                <a href="#" class="btn btn-outline btn-lg" style="color: white; border-color: white;">
+                    <i class="fas fa-phone"></i>
+                    Nous contacter
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="grid md:grid-cols-4 gap-6">
+                <div>
+                    <h4 class="footer-title">
+                        <i class="fas fa-parking"></i> Smart Parking
+                    </h4>
+                    <p class="text-gray-400">
+                        La solution intelligente pour votre stationnement
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="footer-title">Liens rapides</h4>
+                    <a href="#" class="footer-link">À propos</a>
+                    <a href="#" class="footer-link">Parkings</a>
+                    <a href="#" class="footer-link">Tarifs</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </div>
+                
+                <div>
+                    <h4 class="footer-title">Légal</h4>
+                    <a href="#" class="footer-link">CGU</a>
+                    <a href="#" class="footer-link">Confidentialité</a>
+                    <a href="#" class="footer-link">Mentions légales</a>
+                    <a href="#" class="footer-link">Cookies</a>
+                </div>
+                
+                <div>
+                    <h4 class="footer-title">Contact</h4>
+                    <p class="text-gray-400">
+                        <i class="fas fa-envelope"></i> contact@smartparking.tn<br>
+                        <i class="fas fa-phone"></i> +216 29 989 858<br>
+                        <i class="fas fa-map-marker-alt"></i> Tunis, Tunisie
+                    </p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 Smart Parking. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.boxShadow = 'var(--shadow-lg)';
+            } else {
+                navbar.style.boxShadow = 'var(--shadow-md)';
+            }
+        });
+    </script>
+</body>
+</html>

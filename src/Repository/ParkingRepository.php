@@ -119,7 +119,7 @@ class ParkingRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('p')
             ->where('p.isActive = :active')
             ->setParameter('active', true)
-            ->orderBy('((p.totalSpaces - p.availableSpaces) / p.totalSpaces)', 'DESC')
+            ->orderBy('((p.totalSpaces - p.availableSpaces) * 1.0 / NULLIF(p.totalSpaces, 0))', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();

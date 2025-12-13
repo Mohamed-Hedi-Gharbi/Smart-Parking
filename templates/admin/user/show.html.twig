@@ -1,0 +1,650 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Détails de l'utilisateur - Admin{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* ========================================
+       ADMIN USER SHOW - DESIGN MODERNE
+    ======================================== */
+    
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+        color: white;
+        border-radius: 0 0 24px 24px;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .admin-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .admin-header-icon {
+        width: 56px;
+        height: 56px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .btn-back {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateX(-4px);
+    }
+    
+    /* Cards modernes */
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .card-modern:hover {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+    
+    .card-header-modern {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 1.5rem 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .card-header-modern h5 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .card-header-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .card-body-modern {
+        padding: 2rem;
+    }
+    
+    /* Info rows */
+    .info-row {
+        padding: 1.25rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-value {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1a202c;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .info-value i {
+        color: #667eea;
+        font-size: 1rem;
+    }
+    
+    /* Status badges */
+    .status-badge {
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .status-badge.active {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .status-badge.inactive {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.15) 100%);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    .role-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8125rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Action buttons */
+    .action-btn {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+        margin-bottom: 0.75rem;
+    }
+    
+    .action-btn i {
+        font-size: 1.125rem;
+    }
+    
+    .action-btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .action-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .action-btn-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    
+    .action-btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        color: white;
+    }
+    
+    .action-btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .action-btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+    
+    .action-btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    .action-btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        color: white;
+    }
+    
+    /* Stats cards */
+    .stat-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        padding: 1.5rem;
+        border-radius: 16px;
+        border: 2px solid #e2e8f0;
+        margin-bottom: 1.25rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+    }
+    
+    /* Alert moderne */
+    .alert-modern {
+        border-radius: 16px;
+        border: none;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: slideDown 0.4s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-modern.success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+        color: #059669;
+        border-left: 4px solid #10b981;
+    }
+    
+    .alert-modern.error {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        color: #dc2626;
+        border-left: 4px solid #ef4444;
+    }
+    
+    .alert-icon {
+        font-size: 1.5rem;
+    }
+    
+    .divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        margin: 1.5rem 0;
+    }
+    
+    /* User avatar */
+    .user-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: 700;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-header {
+            margin: -1rem -1rem 1.5rem;
+            padding: 1.5rem 1rem;
+        }
+        
+        .admin-header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .card-body-modern {
+            padding: 1.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h1>
+                    <div class="admin-header-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    Profil utilisateur
+                </h1>
+                <a href="{{ path('app_admin_user_index') }}" class="btn btn-back">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="container-fluid">
+        {% for message in app.flashes('success') %}
+            <div class="alert-modern success">
+                <i class="fas fa-check-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert-modern error">
+                <i class="fas fa-exclamation-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Info -->
+            <div class="col-lg-8">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5>
+                            <div class="card-header-icon">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            Informations personnelles
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <!-- Avatar -->
+                        <div class="text-center mb-4">
+                            <div class="user-avatar d-inline-flex">
+                                {{ user.firstName[:1]|upper }}{{ user.lastName[:1]|upper }}
+                            </div>
+                            <h3 class="mb-1" style="font-weight: 700; color: #1a202c;">
+                                {{ user.firstName }} {{ user.lastName }}
+                            </h3>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-envelope me-2"></i>{{ user.email }}
+                            </p>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Info Grid -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <i class="fas fa-envelope"></i>
+                                        Adresse email
+                                    </div>
+                                    <div class="info-value">
+                                        {{ user.email }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <i class="fas fa-toggle-on"></i>
+                                        Statut du compte
+                                    </div>
+                                    <div class="info-value">
+                                        {% if user.isActive %}
+                                            <span class="status-badge active">
+                                                <i class="fas fa-check-circle"></i>
+                                                Actif
+                                            </span>
+                                        {% else %}
+                                            <span class="status-badge inactive">
+                                                <i class="fas fa-times-circle"></i>
+                                                Inactif
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <i class="fas fa-user"></i>
+                                        Nom complet
+                                    </div>
+                                    <div class="info-value">
+                                        {{ user.firstName }} {{ user.lastName }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <i class="fas fa-phone"></i>
+                                        Téléphone
+                                    </div>
+                                    <div class="info-value">
+                                        {% if user.phone %}
+                                            <i class="fas fa-phone"></i>
+                                            {{ user.phone }}
+                                        {% else %}
+                                            <span class="text-muted">Non renseigné</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        Date d'inscription
+                                    </div>
+                                    <div class="info-value">
+                                        <i class="fas fa-calendar-check"></i>
+                                        {{ user.createdAt|date('d/m/Y à H:i') }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="info-row">
+                                    <div class="info-label">
+                                        <i class="fas fa-shield-alt"></i>
+                                        Rôles & Permissions
+                                    </div>
+                                    <div class="info-value">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for role in user.roles %}
+                                                <span class="role-badge">
+                                                    <i class="fas fa-shield-halved"></i>
+                                                    {{ role|replace({'ROLE_': ''})|lower|capitalize }}
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Actions -->
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5>
+                            <div class="card-header-icon">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            Actions rapides
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <a href="{{ path('app_admin_user_edit', {id: user.id}) }}" class="action-btn action-btn-primary">
+                            <i class="fas fa-edit"></i>
+                            Modifier l'utilisateur
+                        </a>
+
+                        {% if user.isActive %}
+                            <form method="post" action="{{ path('app_admin_user_deactivate', {id: user.id}) }}" 
+                                  onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir désactiver cet utilisateur ?');">
+                                <button type="submit" class="action-btn action-btn-warning">
+                                    <i class="fas fa-ban"></i>
+                                    Désactiver le compte
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{{ path('app_admin_user_activate', {id: user.id}) }}">
+                                <button type="submit" class="action-btn action-btn-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    Activer le compte
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <div class="divider"></div>
+
+                        <form method="post" action="{{ path('app_admin_user_delete', {id: user.id}) }}" 
+                              onsubmit="return confirm('⚠️ ATTENTION : Cette action est IRRÉVERSIBLE !\n\n❌ Toutes les données de cet utilisateur seront définitivement supprimées.\n\nÊtes-vous absolument certain de vouloir continuer ?');">
+                            <button type="submit" class="action-btn action-btn-danger">
+                                <i class="fas fa-trash-alt"></i>
+                                Supprimer définitivement
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5>
+                            <div class="card-header-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            Statistiques
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-label">Réservations totales</div>
+                            <div class="stat-value">{{ user.reservations|length }}</div>
+                        </div>
+
+                        <div class="stat-card" style="margin-bottom: 0;">
+                            <div class="stat-icon">
+                                <i class="fas fa-parking"></i>
+                            </div>
+                            <div class="stat-label">Parkings possédés</div>
+                            <div class="stat-value">
+                                {% if user.parkings is defined %}
+                                    {{ user.parkings|length }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Timeline (Optional) -->
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5>
+                            <div class="card-header-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            Activité récente
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-clock fa-2x mb-2" style="opacity: 0.3;"></i>
+                            <p class="mb-0 small">Aucune activité récente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

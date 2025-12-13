@@ -59,7 +59,7 @@ class ParkingController extends AbstractController
             // Récupérer les villes pour le filtre
             $cities = $this->parkingRepository->findDistinctCities();
 
-            return $this->render('frontend/parking/index.html.twig', [
+            return $this->render('frontend/parkings/index.html.twig', [
                 'parkings' => $parkings,
                 'currentPage' => $page,
                 'totalPages' => $pages,
@@ -97,7 +97,7 @@ class ParkingController extends AbstractController
             $handicapSpaces = $this->parkingSpaceRepository->findHandicapAccessible($parking);
             $evSpaces = $this->parkingSpaceRepository->findEVChargingSpaces($parking);
 
-            return $this->render('frontend/parking/show.html.twig', [
+            return $this->render('frontend/parkings/show.html.twig', [
                 'parking' => $parking,
                 'totalSpaces' => count($spaces),
                 'availableSpaces' => count($availableSpaces),
@@ -220,7 +220,7 @@ class ParkingController extends AbstractController
                 ]);
             }
 
-            return $this->render('frontend/parking/popular.html.twig', [
+            return $this->render('frontend/parkings/show.html.twig', [
                 'parking' => $mostOccupied,
                 'occupancyRate' => $mostOccupied->getOccupancyRate(),
             ]);

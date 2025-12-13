@@ -2,188 +2,778 @@
 
 {% block title %}Dashboard Admin - Smart Parking{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* ========================================
+       ADMIN DASHBOARD - DESIGN MODERNE
+    ======================================== */
+    
+    /* Hero Header */
+    .admin-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 0;
+        margin: -1.5rem -1.5rem 2.5rem;
+        color: white;
+        border-radius: 0 0 32px 32px;
+        box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .admin-hero::before {
+        content: '';
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        top: -300px;
+        right: -150px;
+        animation: pulse 8s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.6; }
+        50% { transform: scale(1.05); opacity: 0.9; }
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 10;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .hero-icon {
+        width: 72px;
+        height: 72px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+    
+    .breadcrumb-modern {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        display: inline-flex;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .breadcrumb-modern .breadcrumb-item + .breadcrumb-item::before {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .breadcrumb-modern a {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .breadcrumb-modern .active {
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 6px;
+        transition: width 0.3s ease;
+    }
+    
+    .stat-card.primary::before {
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .stat-card.success::before {
+        background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    }
+    
+    .stat-card.info::before {
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    .stat-card.warning::before {
+        background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-card:hover::before {
+        width: 100%;
+        opacity: 0.05;
+    }
+    
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stat-info {
+        flex: 1;
+    }
+    
+    .stat-label {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-card.primary .stat-value {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .stat-card.success .stat-value {
+        color: #10b981;
+    }
+    
+    .stat-card.info .stat-value {
+        color: #3b82f6;
+    }
+    
+    .stat-card.warning .stat-value {
+        color: #f59e0b;
+    }
+    
+    .stat-icon-wrapper {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+    
+    .stat-card.primary .stat-icon-wrapper {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        color: #667eea;
+    }
+    
+    .stat-card.success .stat-icon-wrapper {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+    
+    .stat-card.info .stat-icon-wrapper {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+    }
+    
+    .stat-card.warning .stat-icon-wrapper {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+    
+    .stat-trend {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+    
+    .stat-trend.up {
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+    }
+    
+    .stat-trend.down {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+    }
+    
+    /* Main Cards */
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .card-modern:hover {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+    
+    .card-header-modern {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 1.5rem 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .card-title-modern {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .card-title-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .card-body-modern {
+        padding: 2rem;
+    }
+    
+    /* Payment Stats */
+    .payment-stat {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border-radius: 16px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .payment-stat:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+        transform: translateY(-4px);
+    }
+    
+    .payment-stat-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+    
+    .payment-stat-value.success {
+        color: #10b981;
+    }
+    
+    .payment-stat-value.danger {
+        color: #ef4444;
+    }
+    
+    .payment-stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+    }
+    
+    .progress-modern {
+        height: 32px;
+        border-radius: 16px;
+        background: #e2e8f0;
+        overflow: hidden;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        margin-top: 2rem;
+    }
+    
+    .progress-bar-modern {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9375rem;
+        color: white;
+        transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .progress-bar-modern::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    /* Quick Actions */
+    .action-link {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.25rem 1.5rem;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        color: #1a202c;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-bottom: 0.75rem;
+    }
+    
+    .action-link:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.02);
+        color: #667eea;
+        transform: translateX(8px);
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+    }
+    
+    .action-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    
+    .action-link:hover .action-icon {
+        transform: rotate(5deg) scale(1.1);
+    }
+    
+    .action-text {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    /* Tables */
+    .table-modern {
+        margin: 0;
+    }
+    
+    .table-modern thead {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+    
+    .table-modern thead th {
+        padding: 1rem 1.5rem;
+        font-weight: 700;
+        color: #1a202c;
+        text-transform: uppercase;
+        font-size: 0.8125rem;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .table-modern tbody td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        color: #475569;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .table-modern tbody tr {
+        transition: all 0.2s ease;
+    }
+    
+    .table-modern tbody tr:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.02) 0%, rgba(118, 75, 162, 0.02) 100%);
+    }
+    
+    /* Badges */
+    .badge-modern {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8125rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+    
+    .badge-modern.success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .badge-modern.warning {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.15) 100%);
+        color: #d97706;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    
+    .badge-modern.danger {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.15) 100%);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    .badge-modern.info {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.15) 100%);
+        color: #2563eb;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    /* Code */
+    code {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.8125rem;
+        color: #667eea;
+        font-family: 'Courier New', monospace;
+    }
+    
+    /* Button */
+    .btn-action {
+        padding: 0.5rem 0.875rem;
+        border-radius: 8px;
+        border: 2px solid #3b82f6;
+        background: rgba(59, 130, 246, 0.05);
+        color: #3b82f6;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-action:hover {
+        background: #3b82f6;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+    }
+    
+    .empty-state-icon {
+        font-size: 3rem;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1rem;
+    }
+    
+    /* Alert */
+    .alert-modern {
+        border-radius: 16px;
+        border: none;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: slideDown 0.4s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-modern.success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+        color: #059669;
+        border-left: 4px solid #10b981;
+    }
+    
+    .alert-modern.error {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        color: #dc2626;
+        border-left: 4px solid #ef4444;
+    }
+    
+    .alert-icon {
+        font-size: 1.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-hero {
+            margin: -1rem -1rem 1.5rem;
+            padding: 2rem 1rem;
+        }
+        
+        .hero-title {
+            font-size: 1.75rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+        }
+        
+        .card-body-modern {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="container-fluid mt-4">
-    <!-- En-tête -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="h2">
-                <i class="fas fa-tachometer-alt"></i>
+<div class="container-fluid py-4">
+    <!-- Hero Header -->
+    <div class="admin-hero">
+        <div class="container-fluid hero-content">
+            <h1 class="hero-title">
+                <div class="hero-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
                 Tableau de Bord Administrateur
             </h1>
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+                <ol class="breadcrumb breadcrumb-modern mb-0">
                     <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
-                    <li class="breadcrumb-item active">Admin</li>
+                    <li class="breadcrumb-item active">Administration</li>
                 </ol>
             </nav>
         </div>
     </div>
 
-    <!-- Messages Flash -->
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle"></i> {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    {% endfor %}
-    
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-circle"></i> {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    {% endfor %}
+    <!-- Flash Messages -->
+    <div class="container-fluid">
+        {% for message in app.flashes('success') %}
+            <div class="alert-modern success">
+                <i class="fas fa-check-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+        
+        {% for message in app.flashes('error') %}
+            <div class="alert-modern error">
+                <i class="fas fa-exclamation-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
 
-    <!-- Statistiques -->
-    <div class="row mb-4">
-        <!-- Total Utilisateurs -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Utilisateurs Actifs
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.totalUsers }}
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-users fa-2x text-gray-300"></i>
-                        </div>
+    <!-- Stats Cards -->
+    <div class="container-fluid">
+        <div class="stats-grid">
+            <!-- Total Users -->
+            <div class="stat-card primary">
+                <div class="stat-header">
+                    <div class="stat-info">
+                        <div class="stat-label">Utilisateurs Actifs</div>
+                        <div class="stat-value">{{ stats.totalUsers }}</div>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            +12%
+                        </span>
+                    </div>
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-users"></i>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Total Parkings -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Parkings Actifs
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.totalParkings }}
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-parking fa-2x text-gray-300"></i>
-                        </div>
+            <!-- Total Parkings -->
+            <div class="stat-card success">
+                <div class="stat-header">
+                    <div class="stat-info">
+                        <div class="stat-label">Parkings Actifs</div>
+                        <div class="stat-value">{{ stats.totalParkings }}</div>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            +8%
+                        </span>
+                    </div>
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-parking"></i>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Total Réservations -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Réservations
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.totalReservations }}
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                        </div>
+            <!-- Total Reservations -->
+            <div class="stat-card info">
+                <div class="stat-header">
+                    <div class="stat-info">
+                        <div class="stat-label">Réservations</div>
+                        <div class="stat-value">{{ stats.totalReservations }}</div>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            +24%
+                        </span>
+                    </div>
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-calendar-check"></i>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Revenu Total -->
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-warning shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Revenu Total
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.totalRevenue|number_format(2, ',', ' ') }} €
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-euro-sign fa-2x text-gray-300"></i>
-                        </div>
+            <!-- Total Revenue -->
+            <div class="stat-card warning">
+                <div class="stat-header">
+                    <div class="stat-info">
+                        <div class="stat-label">Revenu Total</div>
+                        <div class="stat-value">{{ stats.totalRevenue|number_format(0, ',', ' ') }}€</div>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            +15%
+                        </span>
+                    </div>
+                    <div class="stat-icon-wrapper">
+                        <i class="fas fa-euro-sign"></i>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Statistiques Paiements -->
-    <div class="row mb-4">
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">
-                        <i class="fas fa-credit-card"></i>
-                        Statistiques Paiements
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <h4 class="text-success">{{ paymentStats.completed }}</h4>
-                            <p class="text-muted mb-0">Paiements Réussis</p>
-                        </div>
-                        <div class="col-6">
-                            <h4 class="text-danger">{{ paymentStats.failed }}</h4>
-                            <p class="text-muted mb-0">Paiements Échoués</p>
-                        </div>
+    <!-- Payment Stats & Quick Actions -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Payment Stats -->
+            <div class="col-lg-6 mb-4">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h6 class="card-title-modern">
+                            <div class="card-title-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            Statistiques Paiements
+                        </h6>
                     </div>
-                    <hr>
-                    <div class="progress" style="height: 25px;">
-                        <div class="progress-bar bg-success" role="progressbar" 
-                             style="width: {{ paymentStats.successRate }}%">
-                            {{ paymentStats.successRate }}% Taux de Réussite
+                    <div class="card-body-modern">
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="payment-stat">
+                                    <div class="payment-stat-value success">{{ paymentStats.completed }}</div>
+                                    <div class="payment-stat-label">Paiements Réussis</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="payment-stat">
+                                    <div class="payment-stat-value danger">{{ paymentStats.failed }}</div>
+                                    <div class="payment-stat-label">Paiements Échoués</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress-modern">
+                            <div class="progress-bar-modern" style="width: {{ paymentStats.successRate }}%">
+                                {{ paymentStats.successRate }}% Taux de Réussite
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Liens Rapides -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">
-                        <i class="fas fa-link"></i>
-                        Actions Rapides
-                    </h6>
-                </div>
-                <div class="card-body">
-                    <div class="list-group">
-                        <a href="{{ path('app_admin_user_index') }}" 
-                           class="list-group-item list-group-item-action">
-                            <i class="fas fa-users"></i>
-                            Gérer les Utilisateurs
+            <!-- Quick Actions -->
+            <div class="col-lg-6 mb-4">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h6 class="card-title-modern">
+                            <div class="card-title-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            Actions Rapides
+                        </h6>
+                    </div>
+                    <div class="card-body-modern">
+                        <a href="{{ path('app_admin_user_index') }}" class="action-link">
+                            <div class="action-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="action-text">Gérer les Utilisateurs</div>
                         </a>
-                        <a href="{{ path('app_admin_parking_index') }}" 
-                           class="list-group-item list-group-item-action">
-                            <i class="fas fa-parking"></i>
-                            Gérer les Parkings
+                        <a href="{{ path('app_admin_parking_index') }}" class="action-link">
+                            <div class="action-icon">
+                                <i class="fas fa-parking"></i>
+                            </div>
+                            <div class="action-text">Gérer les Parkings</div>
                         </a>
-                        <a href="{{ path('app_admin_audit_index') }}" 
-                           class="list-group-item list-group-item-action">
-                            <i class="fas fa-history"></i>
-                            Logs d'Audit
+                        <a href="{{ path('app_admin_audit_index') }}" class="action-link">
+                            <div class="action-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div class="action-text">Logs d'Audit</div>
                         </a>
-                        <a href="{{ path('app_admin_reports') }}" 
-                           class="list-group-item list-group-item-action">
-                            <i class="fas fa-chart-bar"></i>
-                            Rapports & Analytics
+                        <a href="{{ path('app_admin_reports') }}" class="action-link" style="margin-bottom: 0;">
+                            <div class="action-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="action-text">Rapports & Analytics</div>
                         </a>
                     </div>
                 </div>
@@ -191,157 +781,153 @@
         </div>
     </div>
 
-    <!-- Réservations Récentes -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow">
-                <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">
+    <!-- Recent Reservations -->
+    <div class="container-fluid">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h6 class="card-title-modern">
+                    <div class="card-title-icon">
                         <i class="fas fa-list"></i>
-                        Réservations Récentes
-                    </h6>
-                </div>
-                <div class="card-body">
-                    {% if recentReservations is empty %}
-                        <p class="text-muted text-center">Aucune réservation récente</p>
-                    {% else %}
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Code</th>
-                                        <th>Utilisateur</th>
-                                        <th>Parking</th>
-                                        <th>Date Début</th>
-                                        <th>Date Fin</th>
-                                        <th>Statut</th>
-                                        <th>Prix</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for reservation in recentReservations %}
-                                        <tr>
-                                            <td>
-                                                <code>{{ reservation.reservationCode }}</code>
-                                            </td>
-                                            <td>
-                                                {{ reservation.user.fullName }}
-                                            </td>
-                                            <td>
-                                                {{ reservation.parking.name }}
-                                            </td>
-                                            <td>
-                                                {{ reservation.startTime|date('d/m/Y H:i') }}
-                                            </td>
-                                            <td>
-                                                {{ reservation.endTime|date('d/m/Y H:i') }}
-                                            </td>
-                                            <td>
-                                                {% if reservation.status == 'confirmed' %}
-                                                    <span class="badge bg-success">Confirmée</span>
-                                                {% elseif reservation.status == 'pending' %}
-                                                    <span class="badge bg-warning">En attente</span>
-                                                {% elseif reservation.status == 'cancelled' %}
-                                                    <span class="badge bg-danger">Annulée</span>
-                                                {% else %}
-                                                    <span class="badge bg-info">{{ reservation.status }}</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                {{ reservation.totalPrice|number_format(2, ',', ' ') }} €
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                    </div>
+                    Réservations Récentes
+                </h6>
+            </div>
+            <div class="card-body-modern">
+                {% if recentReservations is empty %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-calendar-times"></i>
                         </div>
-                    {% endif %}
-                </div>
+                        <p class="empty-state-text">Aucune réservation récente</p>
+                    </div>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Utilisateur</th>
+                                    <th>Parking</th>
+                                    <th>Date Début</th>
+                                    <th>Date Fin</th>
+                                    <th>Statut</th>
+                                    <th>Prix</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in recentReservations %}
+                                    <tr>
+                                        <td><code>{{ reservation.reservationCode }}</code></td>
+                                        <td><strong>{{ reservation.user.fullName }}</strong></td>
+                                        <td>{{ reservation.parking.name }}</td>
+                                        <td>{{ reservation.startTime|date('d/m/Y H:i') }}</td>
+                                        <td>{{ reservation.endTime|date('d/m/Y H:i') }}</td>
+                                        <td>
+                                            {% if reservation.status == 'confirmed' %}
+                                                <span class="badge-modern success">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    Confirmée
+                                                </span>
+                                            {% elseif reservation.status == 'pending' %}
+                                                <span class="badge-modern warning">
+                                                    <i class="fas fa-clock"></i>
+                                                    En attente
+                                                </span>
+                                            {% elseif reservation.status == 'cancelled' %}
+                                                <span class="badge-modern danger">
+                                                    <i class="fas fa-times-circle"></i>
+                                                    Annulée
+                                                </span>
+                                            {% else %}
+                                                <span class="badge-modern info">{{ reservation.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><strong>{{ reservation.totalPrice|number_format(2, ',', ' ') }} €</strong></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- Utilisateurs Récents -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">
+    <!-- Recent Users -->
+    <div class="container-fluid">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <h6 class="card-title-modern">
+                    <div class="card-title-icon">
                         <i class="fas fa-user-plus"></i>
-                        Propriétaires de Parkings Récents
-                    </h6>
-                </div>
-                <div class="card-body">
-                    {% if recentUsers is empty %}
-                        <p class="text-muted text-center">Aucun propriétaire récent</p>
-                    {% else %}
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Nom</th>
-                                        <th>Email</th>
-                                        <th>Téléphone</th>
-                                        <th>Date d'inscription</th>
-                                        <th>Statut</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for user in recentUsers %}
-                                        <tr>
-                                            <td>{{ user.fullName }}</td>
-                                            <td>{{ user.email }}</td>
-                                            <td>{{ user.phone ?? 'N/A' }}</td>
-                                            <td>{{ user.createdAt|date('d/m/Y') }}</td>
-                                            <td>
-                                                {% if user.isActive %}
-                                                    <span class="badge bg-success">Actif</span>
-                                                {% else %}
-                                                    <span class="badge bg-danger">Inactif</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                <a href="{{ path('app_admin_user_show', {id: user.id}) }}" 
-                                                   class="btn btn-sm btn-info">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                    </div>
+                    Propriétaires de Parkings Récents
+                </h6>
+            </div>
+            <div class="card-body-modern">
+                {% if recentUsers is empty %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-user-slash"></i>
                         </div>
-                    {% endif %}
-                </div>
+                        <p class="empty-state-text">Aucun propriétaire récent</p>
+                    </div>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Inscription</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recentUsers %}
+                                    <tr>
+                                        <td><strong>{{ user.fullName }}</strong></td>
+                                        <td>
+                                            <i class="fas fa-envelope text-muted me-2"></i>
+                                            {{ user.email }}
+                                        </td>
+                                        <td>{{ user.phone ?? 'N/A' }}</td>
+                                        <td>
+                                            <small>
+                                                <i class="fas fa-calendar-alt me-1"></i>
+                                                {{ user.createdAt|date('d/m/Y') }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            {% if user.isActive %}
+                                                <span class="badge-modern success">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    Actif
+                                                </span>
+                                            {% else %}
+                                                <span class="badge-modern danger">
+                                                    <i class="fas fa-times-circle"></i>
+                                                    Inactif
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ path('app_admin_user_show', {id: user.id}) }}" 
+                                               class="btn-action">
+                                                <i class="fas fa-eye"></i>
+                                                Voir
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-
-<style>
-.card {
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
-}
-
-.border-left-primary {
-    border-left: 0.25rem solid #4e73df !important;
-}
-
-.border-left-success {
-    border-left: 0.25rem solid #1cc88a !important;
-}
-
-.border-left-info {
-    border-left: 0.25rem solid #36b9cc !important;
-}
-
-.border-left-warning {
-    border-left: 0.25rem solid #f6c23e !important;
-}
-
-.text-xs {
-    font-size: 0.7rem;
-}
-</style>
 {% endblock %}

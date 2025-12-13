@@ -45,7 +45,7 @@ class AdminParkingController extends AbstractController
         $limit = 20;
         $city = $request->query->get('city', '');
 
-        try {
+        // try {
             $allParkings = $this->parkingRepository->findAll();
             
             // Filtrer par ville si nécessaire
@@ -74,14 +74,14 @@ class AdminParkingController extends AbstractController
                 'cities' => $cities,
                 'selectedCity' => $city,
             ]);
-        } catch (\Exception $e) {
-            $this->logger->error('Erreur lors de la récupération des parkings', [
-                'error' => $e->getMessage()
-            ]);
-
-            $this->addFlash('error', 'Erreur lors du chargement des parkings');
-            return $this->redirectToRoute('app_admin_dashboard');
-        }
+        // } catch (\Exception $e) {
+        //     $this->logger->error('Erreur lors de la récupération des parkings', [
+        //         'error' => $e->getMessage()
+        //     ]);
+        //
+        //     $this->addFlash('error', 'Erreur détaillée : ' . $e->getMessage());
+        //     return $this->redirectToRoute('app_admin_dashboard');
+        // }
     }
 
     /**
@@ -104,7 +104,7 @@ class AdminParkingController extends AbstractController
                 'occupancyRate' => $parking->getOccupancyRate(),
             ]);
         } catch (\Exception $e) {
-            $this->addFlash('error', 'Parking non trouvé');
+            $this->addFlash('error', 'Erreur détaillée : ' . $e->getMessage());
             return $this->redirectToRoute('app_admin_parking_index');
         }
     }
@@ -118,10 +118,8 @@ class AdminParkingController extends AbstractController
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         // Récupérer les propriétaires potentiels (users avec ROLE_PARKING_OWNER)
-        $allUsers = $this->userRepository->findAll();
-        $owners = array_filter($allUsers, function($user) {
-            return in_array('ROLE_PARKING_OWNER', $user->getRoles());
-        });
+        // Récupérer tous les utilisateurs
+        $owners = $this->userRepository->findBy([], ['lastName' => 'ASC']);
 
         if ($request->isMethod('POST')) {
             return $this->handleParkingCreation($request, array_values($owners));
@@ -233,10 +231,7 @@ class AdminParkingController extends AbstractController
                 throw $this->createNotFoundException('Parking non trouvé');
             }
 
-            $allUsers = $this->userRepository->findAll();
-            $owners = array_filter($allUsers, function($user) {
-                return in_array('ROLE_PARKING_OWNER', $user->getRoles());
-            });
+            $owners = $this->userRepository->findBy([], ['lastName' => 'ASC']);
 
             if ($request->isMethod('POST')) {
                 return $this->handleParkingUpdate($parking, $request, array_values($owners));

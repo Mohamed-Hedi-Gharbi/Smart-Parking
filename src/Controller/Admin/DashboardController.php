@@ -87,7 +87,7 @@ class DashboardController extends AbstractController
                     : 0,
             ];
 
-            return $this->render('admin/dashboard/index.html.twig', [
+            return $this->render('admin/dashboard.html.twig', [
                 'stats' => $stats,
                 'recentReservations' => $recentReservations,
                 'recentUsers' => $recentUsers,
@@ -147,7 +147,7 @@ class DashboardController extends AbstractController
                 'totalAmount' => $totalAmount,
             ];
 
-            return $this->render('admin/dashboard/reports.html.twig', [
+            return $this->render('admin/reports.html.twig', [
                 'reservationStats' => $reservationStats,
                 'paymentStats' => $paymentStats,
                 'period' => '30 derniers jours',

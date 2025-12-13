@@ -1,0 +1,480 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Créer une place - {{ parking.name }}{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+        color: white;
+        border-radius: 0 0 24px 24px;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .admin-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .admin-header-icon {
+        width: 56px;
+        height: 56px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .btn-back {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateX(-4px);
+    }
+    
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .card-header-modern {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 1.5rem 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .card-header-modern h5 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .card-header-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .card-body-modern {
+        padding: 2rem;
+    }
+    
+    .form-label-modern {
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+        font-size: 0.9375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label-modern i {
+        color: #667eea;
+        font-size: 0.875rem;
+    }
+    
+    .form-label-modern .required {
+        color: #ef4444;
+    }
+    
+    .form-control-modern {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .form-control-modern:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        background: white;
+        outline: none;
+    }
+    
+    .form-control-modern.is-invalid {
+        border-color: #ef4444;
+    }
+    
+    .invalid-feedback {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+    
+    .form-check-modern {
+        padding: 1rem 1.25rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .form-check-modern:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-check-input-modern {
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 2px solid #cbd5e1;
+        cursor: pointer;
+        margin-top: 0;
+    }
+    
+    .form-check-input-modern:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .form-check-label-modern {
+        font-weight: 600;
+        color: #1a202c;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        margin-left: 0.75rem;
+    }
+    
+    .btn-primary-modern {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-primary-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-secondary-modern {
+        background: white;
+        border: 2px solid #e2e8f0;
+        color: #64748b;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-secondary-modern:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #475569;
+    }
+    
+    .info-card {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 2px solid #fcd34d;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    
+    .info-card-icon {
+        width: 40px;
+        height: 40px;
+        background: #fbbf24;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.125rem;
+    }
+    
+    .info-card-title {
+        font-weight: 700;
+        color: #92400e;
+        font-size: 1rem;
+        margin: 0;
+    }
+    
+    .info-card-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .info-card-list li {
+        padding: 0.5rem 0;
+        color: #78350f;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .info-card-list li::before {
+        content: '•';
+        color: #fbbf24;
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h1>
+                    <div class="admin-header-icon">
+                        <i class="fas fa-plus-square"></i>
+                    </div>
+                    Créer une place
+                </h1>
+                <a href="{{ path('app_admin_parking_space_list', {parkingId: parking.id}) }}" class="btn-back">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Retour aux places
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Form -->
+            <div class="col-lg-8">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5>
+                            <div class="card-header-icon">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            Informations de la place
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <form method="post" action="{{ path('app_admin_parking_space_new', {parkingId: parking.id}) }}">
+                            
+                            <!-- Parking Info -->
+                            <div class="alert alert-info mb-4">
+                                <i class="fas fa-parking me-2"></i>
+                                <strong>Parking :</strong> {{ parking.name }}
+                            </div>
+
+                            <!-- Space Number -->
+                            <div class="mb-4">
+                                <label for="spaceNumber" class="form-label-modern">
+                                    <i class="fas fa-hashtag"></i>
+                                    Numéro de place
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-modern {% if errors.spaceNumber is defined %}is-invalid{% endif %}" 
+                                       id="spaceNumber" 
+                                       name="spaceNumber" 
+                                       value="{{ data.spaceNumber ?? '' }}"
+                                       placeholder="Ex: A1, B-12, VIP-01"
+                                       required>
+                                {% if errors.spaceNumber is defined %}
+                                    <div class="invalid-feedback">{{ errors.spaceNumber }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Floor -->
+                            <div class="mb-4">
+                                <label for="floor" class="form-label-modern">
+                                    <i class="fas fa-layer-group"></i>
+                                    Étage
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-modern {% if errors.floor is defined %}is-invalid{% endif %}" 
+                                       id="floor" 
+                                       name="floor" 
+                                       value="{{ data.floor ?? '' }}"
+                                       placeholder="Ex: RDC, 1er, 2ème, Sous-sol 1"
+                                       required>
+                                {% if errors.floor is defined %}
+                                    <div class="invalid-feedback">{{ errors.floor }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Section -->
+                            <div class="mb-4">
+                                <label for="section" class="form-label-modern">
+                                    <i class="fas fa-th-large"></i>
+                                    Section (optionnel)
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-modern" 
+                                       id="section" 
+                                       name="section" 
+                                       value="{{ data.section ?? '' }}"
+                                       placeholder="Ex: A, B, VIP, Nord">
+                            </div>
+
+                            <!-- Type -->
+                            <div class="mb-4">
+                                <label for="type" class="form-label-modern">
+                                    <i class="fas fa-car"></i>
+                                    Type de place (optionnel)
+                                </label>
+                                <select class="form-control form-control-modern" id="type" name="type">
+                                    <option value="">-- Sélectionner --</option>
+                                    <option value="standard" {% if data.type is defined and data.type == 'standard' %}selected{% endif %}>Standard</option>
+                                    <option value="compact" {% if data.type is defined and data.type == 'compact' %}selected{% endif %}>Compact</option>
+                                    <option value="large" {% if data.type is defined and data.type == 'large' %}selected{% endif %}>Large / SUV</option>
+                                    <option value="motorcycle" {% if data.type is defined and data.type == 'motorcycle' %}selected{% endif %}>Moto</option>
+                                    <option value="vip" {% if data.type is defined and data.type == 'vip' %}selected{% endif %}>VIP</option>
+                                </select>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="mb-4">
+                                <label for="status" class="form-label-modern">
+                                    <i class="fas fa-info-circle"></i>
+                                    Statut initial
+                                </label>
+                                <select class="form-control form-control-modern" id="status" name="status">
+                                    <option value="available" selected>🟢 Disponible</option>
+                                    <option value="maintenance">🔧 En maintenance</option>
+                                </select>
+                            </div>
+
+                            <!-- Options -->
+                            <div class="mb-4">
+                                <label class="form-label-modern mb-3">
+                                    <i class="fas fa-cog"></i>
+                                    Options
+                                </label>
+                                
+                                <div class="form-check form-check-modern">
+                                    <input class="form-check-input form-check-input-modern" 
+                                           type="checkbox" 
+                                           name="isHandicapAccessible" 
+                                           id="isHandicapAccessible"
+                                           {% if data.isHandicapAccessible is defined %}checked{% endif %}>
+                                    <label class="form-check-label form-check-label-modern" for="isHandicapAccessible">
+                                        ♿ Accessible aux personnes à mobilité réduite (PMR)
+                                    </label>
+                                </div>
+                                
+                                <div class="form-check form-check-modern">
+                                    <input class="form-check-input form-check-input-modern" 
+                                           type="checkbox" 
+                                           name="isEVCharging" 
+                                           id="isEVCharging"
+                                           {% if data.isEVCharging is defined %}checked{% endif %}>
+                                    <label class="form-check-label form-check-label-modern" for="isEVCharging">
+                                        🔌 Borne de recharge pour véhicule électrique
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-end gap-3 mt-4 flex-wrap">
+                                <a href="{{ path('app_admin_parking_space_list', {parkingId: parking.id}) }}" 
+                                   class="btn-secondary-modern">
+                                    <i class="fas fa-times"></i>
+                                    Annuler
+                                </a>
+                                <button type="submit" class="btn-primary-modern">
+                                    <i class="fas fa-save"></i>
+                                    Créer la place
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Info Card -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <div class="info-card-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h6 class="info-card-title">Conseils</h6>
+                    </div>
+                    <ul class="info-card-list">
+                        <li>Utilisez une numérotation cohérente (A1, A2, A3...)</li>
+                        <li>Le numéro de place doit être unique dans ce parking</li>
+                        <li>Les champs marqués d'un * sont obligatoires</li>
+                        <li>Vous pouvez créer plusieurs places rapidement avec la création en masse</li>
+                    </ul>
+                </div>
+
+                <!-- Quick Link -->
+                <div class="card-modern">
+                    <div class="card-body-modern text-center">
+                        <i class="fas fa-bolt fa-3x mb-3" style="color: #667eea;"></i>
+                        <h6 class="fw-bold mb-2">Créer plusieurs places ?</h6>
+                        <p class="text-muted small mb-3">Utilisez la création en masse pour gagner du temps</p>
+                        <a href="{{ path('app_admin_parking_space_bulk_create', {parkingId: parking.id}) }}" 
+                           class="btn-primary-modern w-100">
+                            <i class="fas fa-layer-group"></i>
+                            Création en masse
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

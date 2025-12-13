@@ -1,0 +1,819 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Modifier l'utilisateur - Admin{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* ========================================
+       ADMIN USER EDIT - DESIGN MODERNE
+    ======================================== */
+    
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+        color: white;
+        border-radius: 0 0 24px 24px;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .admin-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .admin-header-icon {
+        width: 56px;
+        height: 56px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .btn-cancel {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateX(-4px);
+    }
+    
+    /* Cards */
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .card-modern:hover {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+    
+    .card-header-modern {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 1.5rem 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .card-header-modern h5 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .card-header-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+    
+    .card-body-modern {
+        padding: 2rem;
+    }
+    
+    /* Form Elements */
+    .form-label-modern {
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+        font-size: 0.9375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label-modern i {
+        color: #667eea;
+        font-size: 0.875rem;
+    }
+    
+    .form-control-modern {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .form-control-modern:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        background: white;
+        outline: none;
+    }
+    
+    .form-control-modern:disabled {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        color: #64748b;
+        cursor: not-allowed;
+    }
+    
+    .form-text-modern {
+        font-size: 0.8125rem;
+        color: #64748b;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-text-modern i {
+        color: #f59e0b;
+    }
+    
+    /* Checkbox & Switch */
+    .form-check-modern {
+        padding: 1rem 1.25rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .form-check-modern:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        transform: translateX(4px);
+    }
+    
+    .form-check-modern.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background: #f1f5f9;
+    }
+    
+    .form-check-modern.disabled:hover {
+        transform: none;
+        border-color: #e2e8f0;
+        box-shadow: none;
+    }
+    
+    .form-check-input-modern {
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 2px solid #cbd5e1;
+        cursor: pointer;
+        margin-top: 0;
+    }
+    
+    .form-check-input-modern:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .form-check-input-modern:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-check-label-modern {
+        font-weight: 600;
+        color: #1a202c;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        margin-left: 0.75rem;
+    }
+    
+    .form-check-description {
+        font-size: 0.8125rem;
+        color: #64748b;
+        margin-left: 2.5rem;
+        margin-top: 0.25rem;
+    }
+    
+    /* Switch moderne */
+    .switch-container {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .switch-container:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-switch .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        cursor: pointer;
+        background-color: #cbd5e1;
+        border: none;
+    }
+    
+    .form-switch .form-check-input:checked {
+        background-color: #10b981;
+    }
+    
+    .form-switch .form-check-input:focus {
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+    
+    .switch-label {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 1rem;
+        margin-left: 1rem;
+    }
+    
+    .switch-description {
+        font-size: 0.8125rem;
+        color: #64748b;
+        margin-left: 4rem;
+        margin-top: 0.25rem;
+    }
+    
+    /* Buttons */
+    .btn-primary-modern {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-primary-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-secondary-modern {
+        background: white;
+        border: 2px solid #e2e8f0;
+        color: #64748b;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .btn-secondary-modern:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #475569;
+        transform: translateY(-2px);
+    }
+    
+    /* Info Card */
+    .info-card {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 2px solid #fcd34d;
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    
+    .info-card-icon {
+        width: 40px;
+        height: 40px;
+        background: #fbbf24;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.125rem;
+    }
+    
+    .info-card-title {
+        font-weight: 700;
+        color: #92400e;
+        font-size: 1rem;
+        margin: 0;
+    }
+    
+    .info-card-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .info-card-list li {
+        padding: 0.5rem 0;
+        color: #78350f;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .info-card-list li::before {
+        content: '•';
+        color: #fbbf24;
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+    
+    /* Account Info Card */
+    .account-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.5rem;
+    }
+    
+    .account-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .account-card-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.125rem;
+    }
+    
+    .account-card-title {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 1rem;
+        margin: 0;
+    }
+    
+    .account-info-item {
+        margin-bottom: 1.25rem;
+    }
+    
+    .account-info-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .account-info-label {
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.8125rem;
+        margin-bottom: 0.375rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .account-info-value {
+        font-weight: 600;
+        color: #1a202c;
+        font-size: 0.9375rem;
+    }
+    
+    .account-info-value code {
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.8125rem;
+        color: #667eea;
+        font-family: 'Courier New', monospace;
+    }
+    
+    /* Alert */
+    .alert-modern {
+        border-radius: 16px;
+        border: none;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: slideDown 0.4s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-modern.error {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        color: #dc2626;
+        border-left: 4px solid #ef4444;
+    }
+    
+    .alert-icon {
+        font-size: 1.5rem;
+    }
+    
+    /* Form Group Spacing */
+    .form-group-modern {
+        margin-bottom: 1.75rem;
+    }
+    
+    /* Section Divider */
+    .section-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        margin: 2rem 0;
+    }
+    
+    /* Role Badge Preview */
+    .role-badge-preview {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.375rem 1rem;
+        border-radius: 50px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        margin-left: 0.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-header {
+            margin: -1rem -1rem 1.5rem;
+            padding: 1.5rem 1rem;
+        }
+        
+        .admin-header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .card-body-modern {
+            padding: 1.5rem;
+        }
+        
+        .btn-primary-modern,
+        .btn-secondary-modern {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h1>
+                    <div class="admin-header-icon">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    Modifier l'utilisateur
+                </h1>
+                <a href="{{ path('app_admin_user_show', {id: user.id}) }}" class="btn-cancel">
+                    <i class="fas fa-times me-2"></i>
+                    Annuler
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="container-fluid">
+        {% for message in app.flashes('error') %}
+            <div class="alert-modern error">
+                <i class="fas fa-exclamation-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Form -->
+            <div class="col-lg-8">
+                <div class="card-modern">
+                    <div class="card-header-modern">
+                        <h5>
+                            <div class="card-header-icon">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                            Informations de l'utilisateur
+                        </h5>
+                    </div>
+                    <div class="card-body-modern">
+                        <form method="post" action="{{ path('app_admin_user_edit', {id: user.id}) }}">
+                            
+                            <!-- Nom et Prénom -->
+                            <div class="row form-group-modern">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label-modern">
+                                        <i class="fas fa-user"></i>
+                                        Prénom
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control form-control-modern" 
+                                           id="firstName" 
+                                           name="firstName" 
+                                           value="{{ user.firstName }}"
+                                           placeholder="Entrez le prénom"
+                                           required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label-modern">
+                                        <i class="fas fa-user"></i>
+                                        Nom
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control form-control-modern" 
+                                           id="lastName" 
+                                           name="lastName" 
+                                           value="{{ user.lastName }}"
+                                           placeholder="Entrez le nom"
+                                           required>
+                                </div>
+                            </div>
+
+                            <!-- Email (disabled) -->
+                            <div class="form-group-modern">
+                                <label for="email" class="form-label-modern">
+                                    <i class="fas fa-envelope"></i>
+                                    Adresse email
+                                </label>
+                                <input type="email" 
+                                       class="form-control form-control-modern" 
+                                       id="email" 
+                                       value="{{ user.email }}"
+                                       disabled>
+                                <div class="form-text-modern">
+                                    <i class="fas fa-lock"></i>
+                                    L'adresse email ne peut pas être modifiée pour des raisons de sécurité
+                                </div>
+                            </div>
+
+                            <!-- Téléphone -->
+                            <div class="form-group-modern">
+                                <label for="phone" class="form-label-modern">
+                                    <i class="fas fa-phone"></i>
+                                    Numéro de téléphone
+                                </label>
+                                <input type="tel" 
+                                       class="form-control form-control-modern" 
+                                       id="phone" 
+                                       name="phone" 
+                                       value="{{ user.phone }}"
+                                       placeholder="+216 XX XXX XXX">
+                            </div>
+
+                            <div class="section-divider"></div>
+
+                            <!-- Rôles -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern mb-3">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Rôles & Permissions
+                                </label>
+                                
+                                <div class="form-check form-check-modern disabled">
+                                    <input class="form-check-input form-check-input-modern" 
+                                           type="checkbox" 
+                                           name="roles[]" 
+                                           value="ROLE_USER" 
+                                           id="roleUser"
+                                           checked
+                                           disabled>
+                                    <label class="form-check-label form-check-label-modern" for="roleUser">
+                                        Utilisateur
+                                        <span class="role-badge-preview">
+                                            <i class="fas fa-lock"></i>
+                                            Obligatoire
+                                        </span>
+                                    </label>
+                                    <div class="form-check-description">
+                                        Rôle de base attribué à tous les utilisateurs
+                                    </div>
+                                </div>
+                                
+                                <div class="form-check form-check-modern">
+                                    <input class="form-check-input form-check-input-modern" 
+                                           type="checkbox" 
+                                           name="roles[]" 
+                                           value="ROLE_PARKING_OWNER" 
+                                           id="roleParkingOwner"
+                                           {% if 'ROLE_PARKING_OWNER' in user.roles %}checked{% endif %}>
+                                    <label class="form-check-label form-check-label-modern" for="roleParkingOwner">
+                                        Propriétaire de parking
+                                    </label>
+                                    <div class="form-check-description">
+                                        Permet de créer et gérer des parkings
+                                    </div>
+                                </div>
+                                
+                                <div class="form-check form-check-modern">
+                                    <input class="form-check-input form-check-input-modern" 
+                                           type="checkbox" 
+                                           name="roles[]" 
+                                           value="ROLE_ADMIN" 
+                                           id="roleAdmin"
+                                           {% if 'ROLE_ADMIN' in user.roles %}checked{% endif %}>
+                                    <label class="form-check-label form-check-label-modern" for="roleAdmin">
+                                        Administrateur
+                                    </label>
+                                    <div class="form-check-description">
+                                        Accès complet à l'interface d'administration
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-divider"></div>
+
+                            <!-- Statut du compte -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern mb-3">
+                                    <i class="fas fa-toggle-on"></i>
+                                    Statut du compte
+                                </label>
+                                
+                                <div class="switch-container">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               name="isActive" 
+                                               id="isActive"
+                                               {% if user.isActive %}checked{% endif %}>
+                                        <label class="switch-label" for="isActive">
+                                            Compte actif
+                                        </label>
+                                    </div>
+                                    <div class="switch-description">
+                                        Un compte inactif ne pourra pas se connecter à l'application
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-end gap-3 mt-4 flex-wrap">
+                                <a href="{{ path('app_admin_user_show', {id: user.id}) }}" 
+                                   class="btn-secondary-modern">
+                                    <i class="fas fa-times"></i>
+                                    Annuler
+                                </a>
+                                <button type="submit" class="btn-primary-modern">
+                                    <i class="fas fa-save"></i>
+                                    Enregistrer les modifications
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Info Card -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <div class="info-card-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h6 class="info-card-title">Informations importantes</h6>
+                    </div>
+                    <ul class="info-card-list">
+                        <li>Les modifications seront appliquées immédiatement après la sauvegarde</li>
+                        <li>L'adresse email ne peut pas être modifiée pour des raisons de sécurité</li>
+                        <li>Le rôle "Utilisateur" est obligatoire et ne peut pas être retiré</li>
+                        <li>Un compte inactif ne pourra pas se connecter à l'application</li>
+                        <li>Les permissions sont cumulatives : un admin a aussi les droits utilisateur</li>
+                    </ul>
+                </div>
+
+                <!-- Account Info Card -->
+                <div class="account-card">
+                    <div class="account-card-header">
+                        <div class="account-card-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <h6 class="account-card-title">Informations du compte</h6>
+                    </div>
+                    
+                    <div class="account-info-item">
+                        <div class="account-info-label">
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            Date de création
+                        </div>
+                        <div class="account-info-value">
+                            {{ user.createdAt|date('d/m/Y à H:i') }}
+                        </div>
+                    </div>
+                    
+                    <div class="account-info-item">
+                        <div class="account-info-label">
+                            <i class="fas fa-fingerprint me-1"></i>
+                            Identifiant unique
+                        </div>
+                        <div class="account-info-value">
+                            <code>{{ user.id }}</code>
+                        </div>
+                    </div>
+                    
+                    <div class="account-info-item">
+                        <div class="account-info-label">
+                            <i class="fas fa-calendar-check me-1"></i>
+                            Réservations
+                        </div>
+                        <div class="account-info-value">
+                            {{ user.reservations|length }} réservation(s)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Ajouter des confirmations pour certaines actions
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const roleAdmin = document.getElementById('roleAdmin');
+        const isActive = document.getElementById('isActive');
+        
+        // Confirmation pour retirer le rôle admin
+        if (roleAdmin && roleAdmin.checked) {
+            roleAdmin.addEventListener('change', function() {
+                if (!this.checked) {
+                    if (!confirm('⚠️ Attention : Vous allez retirer les droits d\'administrateur à cet utilisateur.\n\nÊtes-vous sûr de vouloir continuer ?')) {
+                        this.checked = true;
+                    }
+                }
+            });
+        }
+        
+        // Confirmation pour désactiver le compte
+        if (isActive && isActive.checked) {
+            isActive.addEventListener('change', function() {
+                if (!this.checked) {
+                    if (!confirm('⚠️ Attention : Vous allez désactiver ce compte utilisateur.\n\nL\'utilisateur ne pourra plus se connecter.\n\nÊtes-vous sûr de vouloir continuer ?')) {
+                        this.checked = true;
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

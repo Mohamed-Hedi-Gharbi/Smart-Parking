@@ -1,0 +1,791 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs - Admin{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    /* ========================================
+       ADMIN USER INDEX - DESIGN MODERNE
+    ======================================== */
+    
+    .admin-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2.5rem 0;
+        color: white;
+        border-radius: 0 0 24px 24px;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .admin-header::before {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        top: -200px;
+        right: -100px;
+    }
+    
+    .admin-header-content {
+        position: relative;
+        z-index: 10;
+    }
+    
+    .admin-header h1 {
+        font-size: 2.25rem;
+        font-weight: 900;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .admin-header-icon {
+        width: 64px;
+        height: 64px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+    
+    .btn-back {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.875rem 1.75rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateX(-4px);
+    }
+    
+    /* Stats Cards */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+        transform: translateY(-4px);
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-top: 0.5rem;
+    }
+    
+    /* Main Card */
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+    
+    .card-header-modern {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        padding: 2rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    /* Search Bar */
+    .search-container {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+    
+    .search-input {
+        flex: 1;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.875rem 1.25rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .search-input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    .search-input::placeholder {
+        color: #94a3b8;
+    }
+    
+    .btn-search {
+        padding: 0.875rem 1.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-clear {
+        padding: 0.875rem 1.25rem;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        color: #64748b;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-clear:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #475569;
+    }
+    
+    .result-count {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: #64748b;
+        font-size: 0.9375rem;
+    }
+    
+    .result-count strong {
+        color: #667eea;
+        font-size: 1.5rem;
+    }
+    
+    /* Table */
+    .table-modern {
+        margin: 0;
+    }
+    
+    .table-modern thead {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+    
+    .table-modern thead th {
+        padding: 1.25rem 1.5rem;
+        font-weight: 700;
+        color: #1a202c;
+        text-transform: uppercase;
+        font-size: 0.8125rem;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .table-modern tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        color: #475569;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .table-modern tbody tr {
+        transition: all 0.2s ease;
+    }
+    
+    .table-modern tbody tr:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.02) 0%, rgba(118, 75, 162, 0.02) 100%);
+        transform: scale(1.01);
+    }
+    
+    .user-email {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 600;
+        color: #1a202c;
+    }
+    
+    .user-email i {
+        color: #667eea;
+        font-size: 1rem;
+    }
+    
+    /* Badges */
+    .badge-modern {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8125rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin-right: 0.375rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .badge-role {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    .badge-user {
+        background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+        color: white;
+    }
+    
+    .badge-active {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .badge-inactive {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.15) 100%);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Action Buttons */
+    .btn-action {
+        padding: 0.5rem 0.875rem;
+        border-radius: 8px;
+        border: 2px solid;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .btn-action-view {
+        border-color: #3b82f6;
+        color: #3b82f6;
+        background: rgba(59, 130, 246, 0.05);
+    }
+    
+    .btn-action-view:hover {
+        background: #3b82f6;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .btn-action-edit {
+        border-color: #667eea;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .btn-action-edit:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        color: #cbd5e1;
+        font-size: 3rem;
+    }
+    
+    .empty-state-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state-text {
+        color: #64748b;
+        font-size: 1rem;
+    }
+    
+    /* Pagination */
+    .pagination-modern {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 2rem;
+        margin: 0;
+        list-style: none;
+    }
+    
+    .page-item-modern {
+        margin: 0;
+    }
+    
+    .page-link-modern {
+        padding: 0.75rem 1.125rem;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+    }
+    
+    .page-link-modern:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+        color: #667eea;
+        transform: translateY(-2px);
+    }
+    
+    .page-item-modern.active .page-link-modern {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .page-item-modern.disabled .page-link-modern {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+    
+    /* Alert */
+    .alert-modern {
+        border-radius: 16px;
+        border: none;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: slideDown 0.4s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-modern.success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+        color: #059669;
+        border-left: 4px solid #10b981;
+    }
+    
+    .alert-modern.error {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        color: #dc2626;
+        border-left: 4px solid #ef4444;
+    }
+    
+    .alert-icon {
+        font-size: 1.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-header {
+            margin: -1rem -1rem 1.5rem;
+            padding: 1.5rem 1rem;
+        }
+        
+        .admin-header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .search-container {
+            flex-direction: column;
+        }
+        
+        .result-count {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .btn-action {
+            padding: 0.375rem 0.625rem;
+            font-size: 0.875rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="container-fluid admin-header-content">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h1>
+                    <div class="admin-header-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    Gestion des Utilisateurs
+                </h1>
+                <a href="{{ path('app_admin_dashboard') }}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Tableau de bord
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="container-fluid">
+        {% for message in app.flashes('success') %}
+            <div class="alert-modern success">
+                <i class="fas fa-check-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="alert-modern error">
+                <i class="fas fa-exclamation-circle alert-icon"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Stats -->
+    <div class="container-fluid">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-label">Total utilisateurs</div>
+                <div class="stat-value">{{ total }}</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-label">Comptes actifs</div>
+                <div class="stat-value">
+                    {{ users|filter(u => u.isActive)|length }}
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-label">Administrateurs</div>
+                <div class="stat-value">
+                    {{ users|filter(u => 'ROLE_ADMIN' in u.roles)|length }}
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-parking"></i>
+                </div>
+                <div class="stat-label">Propriétaires</div>
+                <div class="stat-value">
+                    {{ users|filter(u => 'ROLE_PARKING_OWNER' in u.roles)|length }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="container-fluid">
+        <div class="card-modern">
+            <div class="card-header-modern">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-8">
+                        <form method="get" action="{{ path('app_admin_user_index') }}">
+                            <div class="search-container">
+                                <input type="text" 
+                                       name="search" 
+                                       class="search-input" 
+                                       placeholder="🔍 Rechercher par nom, prénom ou email..." 
+                                       value="{{ search }}">
+                                <button type="submit" class="btn-search">
+                                    <i class="fas fa-search me-2"></i>
+                                    Rechercher
+                                </button>
+                                {% if search %}
+                                    <a href="{{ path('app_admin_user_index') }}" class="btn-clear">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="result-count">
+                            <strong>{{ total }}</strong>
+                            <span>utilisateur(s) trouvé(s)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                {% if users is empty %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="empty-state-title">
+                            {% if search %}
+                                Aucun résultat trouvé
+                            {% else %}
+                                Aucun utilisateur
+                            {% endif %}
+                        </h3>
+                        <p class="empty-state-text">
+                            {% if search %}
+                                Aucun utilisateur ne correspond à votre recherche "<strong>{{ search }}</strong>"
+                            {% else %}
+                                Il n'y a actuellement aucun utilisateur enregistré dans le système
+                            {% endif %}
+                        </p>
+                        {% if search %}
+                            <a href="{{ path('app_admin_user_index') }}" class="btn-search mt-3" style="display: inline-flex; text-decoration: none;">
+                                <i class="fas fa-redo me-2"></i>
+                                Réinitialiser la recherche
+                            </a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Téléphone</th>
+                                    <th>Rôles</th>
+                                    <th>Statut</th>
+                                    <th>Inscription</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                    <tr>
+                                        <td>
+                                            <div class="user-email">
+                                                <i class="fas fa-envelope"></i>
+                                                {{ user.email }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong>{{ user.lastName ?? '-' }}</strong>
+                                        </td>
+                                        <td>{{ user.firstName ?? '-' }}</td>
+                                        <td>
+                                            {% if user.phone %}
+                                                <i class="fas fa-phone text-muted me-1"></i>
+                                                {{ user.phone }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% set hasSpecialRole = false %}
+                                            {% for role in user.roles %}
+                                                {% if role != 'ROLE_USER' %}
+                                                    {% set hasSpecialRole = true %}
+                                                    <span class="badge-modern badge-role">
+                                                        <i class="fas fa-shield-halved"></i>
+                                                        {{ role|replace({'ROLE_': ''})|lower|capitalize }}
+                                                    </span>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% if not hasSpecialRole %}
+                                                <span class="badge-modern badge-user">
+                                                    <i class="fas fa-user"></i>
+                                                    User
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if user.isActive %}
+                                                <span class="badge-modern badge-active">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    Actif
+                                                </span>
+                                            {% else %}
+                                                <span class="badge-modern badge-inactive">
+                                                    <i class="fas fa-times-circle"></i>
+                                                    Inactif
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small style="color: #64748b; font-weight: 500;">
+                                                <i class="fas fa-calendar-alt me-1"></i>
+                                                {{ user.createdAt|date('d/m/Y') }}
+                                            </small>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-flex gap-2 justify-content-end">
+                                                <a href="{{ path('app_admin_user_show', {id: user.id}) }}" 
+                                                   class="btn-action btn-action-view"
+                                                   title="Voir les détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ path('app_admin_user_edit', {id: user.id}) }}" 
+                                                   class="btn-action btn-action-edit"
+                                                   title="Modifier">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if pages > 1 %}
+                        <div class="card-footer bg-white border-0">
+                            <ul class="pagination-modern">
+                                {% if page > 1 %}
+                                    <li class="page-item-modern">
+                                        <a class="page-link-modern" href="{{ path('app_admin_user_index', {page: page - 1, search: search}) }}">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item-modern disabled">
+                                        <span class="page-link-modern">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </span>
+                                    </li>
+                                {% endif %}
+
+                                {% for p in 1..pages %}
+                                    {% if p == page %}
+                                        <li class="page-item-modern active">
+                                            <span class="page-link-modern">{{ p }}</span>
+                                        </li>
+                                    {% elseif p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+                                        <li class="page-item-modern">
+                                            <a class="page-link-modern" href="{{ path('app_admin_user_index', {page: p, search: search}) }}">
+                                                {{ p }}
+                                            </a>
+                                        </li>
+                                    {% elseif p == page - 3 or p == page + 3 %}
+                                        <li class="page-item-modern disabled">
+                                            <span class="page-link-modern">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page < pages %}
+                                    <li class="page-item-modern">
+                                        <a class="page-link-modern" href="{{ path('app_admin_user_index', {page: page + 1, search: search}) }}">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item-modern disabled">
+                                        <span class="page-link-modern">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </span>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

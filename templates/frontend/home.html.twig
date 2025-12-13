@@ -2,118 +2,428 @@
 
 {% block title %}Accueil - Smart Parking{% endblock %}
 
+{% block stylesheets %}
+<style>
+    /* Hero Section avec Gradient Animé */
+    .hero-section {
+        position: relative;
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        overflow: hidden;
+        padding: 8rem 0 4rem;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+        background-size: cover;
+        animation: wave 10s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(-50px); }
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .hero-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 800;
+        color: white;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+        animation: slideUp 0.8s ease-out;
+    }
+    
+    .hero-subtitle {
+        font-size: clamp(1.1rem, 2vw, 1.5rem);
+        color: rgba(255, 255, 255, 0.95);
+        margin-bottom: 2rem;
+        line-height: 1.6;
+        animation: slideUp 0.8s ease-out 0.2s both;
+    }
+    
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        animation: slideUp 0.8s ease-out 0.4s both;
+    }
+    
+    .hero-image {
+        position: relative;
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Search Card */
+    .search-card {
+        background: white;
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-2xl);
+        padding: 2.5rem;
+        margin-top: -5rem;
+        position: relative;
+        z-index: 10;
+        animation: slideUp 0.8s ease-out 0.6s both;
+    }
+    
+    .search-card-title {
+        font-family: var(--font-display);
+        font-size: var(--text-2xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .search-card-title i {
+        color: var(--primary);
+        font-size: 2rem;
+    }
+    
+    /* Features Section */
+    .features-section {
+        padding: 6rem 0;
+    }
+    
+    .section-title {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        color: var(--gray-900);
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+    
+    .feature-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        height: 100%;
+        border: 2px solid transparent;
+        transition: all var(--transition-base);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-2xl);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--radius-full);
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+        color: white;
+    }
+    
+    .feature-title {
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    
+    .feature-description {
+        color: var(--gray-600);
+        text-align: center;
+        line-height: 1.6;
+    }
+    
+    /* Parking Card */
+    .parking-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all var(--transition-base);
+        height: 100%;
+    }
+    
+    .parking-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-2xl);
+    }
+    
+    .parking-card-image {
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: white;
+    }
+    
+    .parking-card-body {
+        padding: 1.5rem;
+    }
+    
+    .parking-card-title {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 0.75rem;
+    }
+    
+    .parking-card-location {
+        color: var(--gray-600);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .parking-card-price {
+        font-size: var(--text-2xl);
+        font-weight: 800;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 5rem 0;
+        color: white;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 2rem;
+    }
+    
+    .stat-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.9;
+    }
+    
+    .stat-number {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: var(--text-lg);
+        opacity: 0.9;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background: var(--gray-50);
+        padding: 5rem 0;
+        text-align: center;
+    }
+    
+    .cta-title {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        color: var(--gray-900);
+        margin-bottom: 1.5rem;
+    }
+    
+    .cta-description {
+        font-size: var(--text-xl);
+        color: var(--gray-600);
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 6rem 0 2rem;
+            min-height: auto;
+        }
+        
+        .search-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+        }
+        
+        .hero-buttons {
+            flex-direction: column;
+        }
+        
+        .hero-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 {# Hero Section #}
-<section class="bg-primary text-white py-5">
+<section class="hero-section">
     <div class="container">
         <div class="row align-items-center">
-            <div class="col-md-6">
-                <h1 class="display-4 fw-bold mb-3">
-                    <i class="fas fa-parking"></i> Smart Parking
+            <div class="col-lg-6 hero-content">
+                <h1 class="hero-title">
+                    🅿️ Trouvez votre place de parking en un clic
                 </h1>
-                <p class="lead mb-4">
-                    Trouvez et réservez votre place de parking en quelques clics. 
-                    Simple, rapide et sécurisé.
+                <p class="hero-subtitle">
+                    Réservez votre place de stationnement en quelques secondes. 
+                    Simple, rapide et sécurisé dans toute la Tunisie.
                 </p>
-                <div class="d-grid gap-2 d-md-flex">
-                    <a href="{{ path('app_parking_index') }}" class="btn btn-light btn-lg">
+                <div class="hero-buttons">
+                    <a href="{{ path('app_parking_index') }}" class="btn btn-light btn-lg" style="padding: 1rem 2rem; font-weight: 700; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);">
                         <i class="fas fa-search"></i> Trouver un parking
                     </a>
                     {% if not is_granted('ROLE_USER') %}
-                        <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg">
-                            <i class="fas fa-user-plus"></i> S'inscrire
+                        <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg" style="padding: 1rem 2rem; font-weight: 700; border-radius: var(--radius-xl); border-width: 2px;">
+                            <i class="fas fa-user-plus"></i> S'inscrire gratuitement
                         </a>
                     {% endif %}
                 </div>
             </div>
-            <div class="col-md-6 text-center">
-                <i class="fas fa-car fa-10x opacity-75"></i>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <div class="hero-image">
+                    <i class="fas fa-car" style="font-size: 15rem; color: rgba(255, 255, 255, 0.2);"></i>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
 {# Search Section #}
-<section class="py-5 bg-light">
+<section style="background: var(--gray-50); padding-bottom: 4rem;">
     <div class="container">
-        <div class="card shadow">
-            <div class="card-body p-4">
-                <h3 class="mb-4">
-                    <i class="fas fa-map-marker-alt text-primary"></i> Rechercher un parking
-                </h3>
-                <form action="{{ path('app_parking_index') }}" method="GET">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label for="city" class="form-label">Ville</label>
-                            <select class="form-select" id="city" name="city">
-                                <option value="">Toutes les villes</option>
-                                <option value="Paris">Paris</option>
-                                <option value="Lyon">Lyon</option>
-                                <option value="Marseille">Marseille</option>
-                                <option value="Toulouse">Toulouse</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label for="date" class="form-label">Date</label>
-                            <input type="date" class="form-control" id="date" name="date" value="{{ "now"|date("Y-m-d") }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label for="duration" class="form-label">Durée</label>
-                            <select class="form-select" id="duration" name="duration">
-                                <option value="1">1 heure</option>
-                                <option value="2">2 heures</option>
-                                <option value="4">4 heures</option>
-                                <option value="24">1 jour</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-search"></i> Rechercher
-                            </button>
-                        </div>
+        <div class="search-card">
+            <h3 class="search-card-title">
+                <i class="fas fa-map-marker-alt"></i>
+                Rechercher un parking
+            </h3>
+            <form action="{{ path('app_parking_index') }}" method="GET">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="city" class="form-label" style="font-weight: 600; color: var(--gray-700);">
+                            <i class="fas fa-city"></i> Ville
+                        </label>
+                        <select class="form-control" id="city" name="city" style="padding: 0.875rem 1rem; border-radius: var(--radius-lg); border: 2px solid var(--gray-300);">
+                            <option value="">Toutes les villes</option>
+                            <option value="Tunis">Tunis</option>
+                            <option value="Bizerte">Bizerte</option>
+                            <option value="Ariana">Ariana</option>
+                            <option value="Nabeul">Nabeul</option>
+                            <option value="Mahdia">Mahdia</option>
+                            <option value="Sfax">Sfax</option>
+                        </select>
                     </div>
-                </form>
-            </div>
+                    <div class="col-md-3">
+                        <label for="date" class="form-label" style="font-weight: 600; color: var(--gray-700);">
+                            <i class="fas fa-calendar"></i> Date
+                        </label>
+                        <input type="date" class="form-control" id="date" name="date" value="{{ "now"|date("Y-m-d") }}" style="padding: 0.875rem 1rem; border-radius: var(--radius-lg); border: 2px solid var(--gray-300);">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="duration" class="form-label" style="font-weight: 600; color: var(--gray-700);">
+                            <i class="fas fa-clock"></i> Durée
+                        </label>
+                        <select class="form-control" id="duration" name="duration" style="padding: 0.875rem 1rem; border-radius: var(--radius-lg); border: 2px solid var(--gray-300);">
+                            <option value="1">1 heure</option>
+                            <option value="2">2 heures</option>
+                            <option value="4">4 heures</option>
+                            <option value="24">1 jour</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100" style="padding: 0.875rem; font-weight: 700; border-radius: var(--radius-lg);">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </section>
 
-{# Features #}
-<section class="py-5">
+{# Features Section #}
+<section class="features-section">
     <div class="container">
-        <h2 class="text-center mb-5">Pourquoi choisir Smart Parking ?</h2>
+        <h2 class="section-title">Pourquoi choisir Smart Parking ?</h2>
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <i class="fas fa-clock fa-3x text-primary mb-3"></i>
-                        <h4>Gain de temps</h4>
-                        <p class="text-muted">
-                            Réservez votre place en avance et économisez du temps de recherche
-                        </p>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
                     </div>
+                    <h4 class="feature-title">Gain de temps</h4>
+                    <p class="feature-description">
+                        Réservez votre place en avance et économisez du temps de recherche. 
+                        Plus besoin de tourner en rond!
+                    </p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
-                        <h4>Sécurisé</h4>
-                        <p class="text-muted">
-                            Parkings surveillés avec caméras et éclairage
-                        </p>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
                     </div>
+                    <h4 class="feature-title">Sécurisé</h4>
+                    <p class="feature-description">
+                        Parkings surveillés 24/7 avec caméras de sécurité et éclairage optimal 
+                        pour votre tranquillité.
+                    </p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <i class="fas fa-euro-sign fa-3x text-primary mb-3"></i>
-                        <h4>Meilleurs prix</h4>
-                        <p class="text-muted">
-                            Tarifs compétitifs et transparents sans frais cachés
-                        </p>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-tags"></i>
                     </div>
+                    <h4 class="feature-title">Meilleurs prix</h4>
+                    <p class="feature-description">
+                        Tarifs compétitifs et transparents sans frais cachés. 
+                        Payez uniquement ce que vous utilisez.
+                    </p>
                 </div>
             </div>
         </div>
@@ -122,30 +432,29 @@
 
 {# Featured Parkings #}
 {% if featuredParkings is defined and featuredParkings|length > 0 %}
-<section class="py-5 bg-light">
+<section style="background: var(--gray-50); padding: 5rem 0;">
     <div class="container">
-        <h2 class="text-center mb-5">Parkings populaires</h2>
+        <h2 class="section-title">Parkings populaires</h2>
         <div class="row g-4">
             {% for parking in featuredParkings %}
                 <div class="col-md-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                <i class="fas fa-parking text-primary"></i> {{ parking.name }}
-                            </h5>
-                            <p class="text-muted mb-2">
-                                <i class="fas fa-map-marker-alt"></i> {{ parking.city }}
+                    <div class="parking-card">
+                        <div class="parking-card-image">
+                            <i class="fas fa-parking"></i>
+                        </div>
+                        <div class="parking-card-body">
+                            <h5 class="parking-card-title">{{ parking.name }}</h5>
+                            <p class="parking-card-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ parking.city }}
                             </p>
-                            <p class="mb-2">
-                                <span class="badge bg-success">
-                                    {{ parking.availableSpaces }} places disponibles
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <span class="badge" style="background: var(--success); padding: 0.5rem 1rem; border-radius: var(--radius-full);">
+                                    {{ parking.availableSpaces }} places
                                 </span>
-                            </p>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="text-muted">À partir de</span>
-                                <h4 class="text-primary mb-0">{{ parking.hourlyRate }}€/h</h4>
+                                <span class="parking-card-price">{{ parking.hourlyRate }}€/h</span>
                             </div>
-                            <a href="{{ path('app_parking_show', {id: parking.id}) }}" class="btn btn-primary w-100">
+                            <a href="{{ path('app_parking_show', {id: parking.id}) }}" class="btn btn-primary w-100" style="border-radius: var(--radius-lg); font-weight: 600;">
                                 <i class="fas fa-info-circle"></i> Voir les détails
                             </a>
                         </div>
@@ -153,8 +462,8 @@
                 </div>
             {% endfor %}
         </div>
-        <div class="text-center mt-4">
-            <a href="{{ path('app_parking_index') }}" class="btn btn-outline-primary btn-lg">
+        <div class="text-center mt-5">
+            <a href="{{ path('app_parking_index') }}" class="btn btn-outline-primary btn-lg" style="padding: 1rem 2.5rem; border-radius: var(--radius-xl); font-weight: 700; border-width: 2px;">
                 Voir tous les parkings <i class="fas fa-arrow-right"></i>
             </a>
         </div>
@@ -162,53 +471,60 @@
 </section>
 {% endif %}
 
-{# Stats #}
-{% if stats is defined %}
-<section class="py-5">
+{# Stats Section #}
+<section class="stats-section">
     <div class="container">
-        <div class="row text-center">
+        <div class="row">
             <div class="col-md-3">
-                <div class="mb-3">
-                    <i class="fas fa-parking fa-3x text-primary"></i>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-parking"></i>
+                    </div>
+                    <div class="stat-number">{{ stats.totalParkings ?? '50+' }}</div>
+                    <div class="stat-label">Parkings disponibles</div>
                 </div>
-                <h3 class="fw-bold">{{ stats.totalParkings }}</h3>
-                <p class="text-muted">Parkings disponibles</p>
             </div>
             <div class="col-md-3">
-                <div class="mb-3">
-                    <i class="fas fa-users fa-3x text-primary"></i>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number">10,000+</div>
+                    <div class="stat-label">Utilisateurs satisfaits</div>
                 </div>
-                <h3 class="fw-bold">10,000+</h3>
-                <p class="text-muted">Utilisateurs satisfaits</p>
             </div>
             <div class="col-md-3">
-                <div class="mb-3">
-                    <i class="fas fa-calendar-check fa-3x text-primary"></i>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-number">50,000+</div>
+                    <div class="stat-label">Réservations effectuées</div>
                 </div>
-                <h3 class="fw-bold">50,000+</h3>
-                <p class="text-muted">Réservations effectuées</p>
             </div>
             <div class="col-md-3">
-                <div class="mb-3">
-                    <i class="fas fa-star fa-3x text-primary"></i>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-number">4.8/5</div>
+                    <div class="stat-label">Note moyenne</div>
                 </div>
-                <h3 class="fw-bold">4.8/5</h3>
-                <p class="text-muted">Note moyenne</p>
             </div>
         </div>
     </div>
 </section>
-{% endif %}
 
 {# CTA Section #}
 {% if not is_granted('ROLE_USER') %}
-<section class="py-5 bg-primary text-white">
-    <div class="container text-center">
-        <h2 class="mb-4">Prêt à commencer ?</h2>
-        <p class="lead mb-4">
-            Inscrivez-vous gratuitement et réservez votre première place dès maintenant
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title">Prêt à commencer ?</h2>
+        <p class="cta-description">
+            Inscrivez-vous gratuitement et réservez votre première place dès maintenant. 
+            Rejoignez des milliers d'utilisateurs satisfaits!
         </p>
-        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg">
+        <a href="{{ path('app_register') }}" class="btn btn-primary btn-lg" style="padding: 1.25rem 3rem; border-radius: var(--radius-xl); font-weight: 700; box-shadow: var(--shadow-xl);">
             <i class="fas fa-user-plus"></i> Créer un compte gratuitement
         </a>
     </div>

@@ -58,7 +58,7 @@ class ReservationController extends AbstractController
             return $this->handleReservationCreation($request);
         }
 
-        return $this->render('frontend/reservation/new.html.twig', [
+        return $this->render('frontend/reservations/create.html.twig', [
             'parking' => $parking,
         ]);
     }
@@ -90,7 +90,7 @@ class ReservationController extends AbstractController
         }
 
         if (!empty($errors)) {
-            return $this->render('frontend/reservation/new.html.twig', [
+            return $this->render('frontend/reservations/create.html.twig', [
                 'errors' => $errors,
                 'data' => $data,
             ]);
@@ -156,7 +156,7 @@ class ReservationController extends AbstractController
             // Trier par date décroissante
             usort($reservations, fn($a, $b) => $b->getStartTime() <=> $a->getStartTime());
 
-            return $this->render('frontend/reservation/index.html.twig', [
+            return $this->render('frontend/reservations/index.html.twig', [
                 'reservations' => $reservations,
                 'statusFilter' => $status,
             ]);
@@ -191,7 +191,7 @@ class ReservationController extends AbstractController
                 throw $this->createNotFoundException('Réservation non trouvée');
             }
 
-            return $this->render('frontend/reservation/show.html.twig', [
+            return $this->render('frontend/reservations/show.html.twig', [
                 'reservation' => $reservation,
             ]);
         } catch (\Exception $e) {

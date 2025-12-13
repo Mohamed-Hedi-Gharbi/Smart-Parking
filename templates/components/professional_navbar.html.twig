@@ -1,0 +1,625 @@
+{# Navbar Ultra Professionnelle pour Smart Parking #}
+
+<style>
+    /* Reset et Base */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    /* Navbar Container */
+    .pro-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.95));
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .pro-navbar.scrolled {
+        background: rgba(255, 255, 255, 1);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        border-bottom-color: rgba(102, 126, 234, 0.2);
+    }
+    
+    .pro-navbar-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 80px;
+    }
+    
+    /* Logo Section */
+    .pro-logo {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-decoration: none;
+        transition: transform 0.3s ease;
+    }
+    
+    .pro-logo:hover {
+        transform: translateY(-2px);
+    }
+    
+    .pro-logo-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .pro-logo:hover .pro-logo-icon {
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        transform: rotate(-5deg);
+    }
+    
+    .pro-logo-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+    }
+    
+    .pro-logo-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.5px;
+    }
+    
+    .pro-logo-subtitle {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Navigation Menu */
+    .pro-nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        list-style: none;
+    }
+    
+    .pro-nav-link {
+        position: relative;
+        padding: 0.75rem 1.25rem;
+        color: #4b5563;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .pro-nav-link i {
+        font-size: 1rem;
+        opacity: 0.7;
+        transition: opacity 0.3s ease;
+    }
+    
+    .pro-nav-link:hover {
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.08);
+    }
+    
+    .pro-nav-link:hover i {
+        opacity: 1;
+    }
+    
+    .pro-nav-link.active {
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.12);
+    }
+    
+    .pro-nav-link.active::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 3px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 10px 10px 0 0;
+    }
+    
+    /* User Section */
+    .pro-user-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    /* User Dropdown */
+    .pro-user-dropdown {
+        position: relative;
+    }
+    
+    .pro-user-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem;
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    
+    .pro-user-btn:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+        transform: translateY(-1px);
+    }
+    
+    .pro-user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.875rem;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    .pro-user-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .pro-user-name {
+        font-weight: 700;
+        font-size: 0.9375rem;
+        color: #1f2937;
+        line-height: 1.2;
+    }
+    
+    .pro-user-role {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        font-weight: 500;
+    }
+    
+    .pro-user-chevron {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        transition: transform 0.3s ease;
+    }
+    
+    .pro-user-dropdown.active .pro-user-chevron {
+        transform: rotate(180deg);
+    }
+    
+    /* Dropdown Menu */
+    .pro-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 0.75rem);
+        right: 0;
+        min-width: 280px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+        border: 1px solid #e5e7eb;
+        padding: 0.75rem;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px) scale(0.95);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1001;
+    }
+    
+    .pro-user-dropdown.active .pro-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+    
+    .pro-dropdown-header {
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+        margin-bottom: 0.5rem;
+    }
+    
+    .pro-dropdown-user-name {
+        font-weight: 700;
+        color: #1f2937;
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .pro-dropdown-user-email {
+        font-size: 0.875rem;
+        color: #9ca3af;
+    }
+    
+    .pro-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 0.875rem 1rem;
+        color: #4b5563;
+        text-decoration: none;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        font-weight: 500;
+        font-size: 0.9375rem;
+    }
+    
+    .pro-dropdown-item i {
+        width: 20px;
+        font-size: 1.125rem;
+        color: #9ca3af;
+        transition: color 0.2s ease;
+    }
+    
+    .pro-dropdown-item:hover {
+        background: #f9fafb;
+        color: #667eea;
+    }
+    
+    .pro-dropdown-item:hover i {
+        color: #667eea;
+    }
+    
+    .pro-dropdown-divider {
+        height: 1px;
+        background: #f3f4f6;
+        margin: 0.5rem 0;
+    }
+    
+    .pro-dropdown-item.danger:hover {
+        background: #fef2f2;
+        color: #ef4444;
+    }
+    
+    .pro-dropdown-item.danger:hover i {
+        color: #ef4444;
+    }
+    
+    /* Auth Buttons */
+    .pro-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .pro-btn-ghost {
+        color: #4b5563;
+        background: transparent;
+    }
+    
+    .pro-btn-ghost:hover {
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.08);
+    }
+    
+    .pro-btn-primary {
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .pro-btn-primary:hover {
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        transform: translateY(-2px);
+    }
+    
+    /* Mobile Menu */
+    .pro-mobile-toggle {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem;
+    }
+    
+    .pro-mobile-toggle span {
+        width: 24px;
+        height: 2.5px;
+        background: #4b5563;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .pro-mobile-toggle.active span:nth-child(1) {
+        transform: rotate(45deg) translateY(7px);
+    }
+    
+    .pro-mobile-toggle.active span:nth-child(2) {
+        opacity: 0;
+    }
+    
+    .pro-mobile-toggle.active span:nth-child(3) {
+        transform: rotate(-45deg) translateY(-7px);
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .pro-navbar-inner {
+            padding: 0 1.5rem;
+            height: 70px;
+        }
+        
+        .pro-logo-icon {
+            width: 45px;
+            height: 45px;
+            font-size: 1.25rem;
+        }
+        
+        .pro-logo-title {
+            font-size: 1.25rem;
+        }
+        
+        .pro-nav-menu {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            background: white;
+            flex-direction: column;
+            padding: 1.5rem;
+            gap: 0.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+            max-height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+        
+        .pro-nav-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .pro-nav-menu li {
+            width: 100%;
+        }
+        
+        .pro-nav-link {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        
+        .pro-mobile-toggle {
+            display: flex;
+        }
+        
+        .pro-user-section {
+            display: none;
+        }
+        
+        .pro-user-section.mobile {
+            display: flex;
+            width: 100%;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f3f4f6;
+        }
+        
+        .pro-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<nav class="pro-navbar" id="proNavbar">
+    <div class="pro-navbar-inner">
+        {# Logo #}
+        <a href="{{ path('app_home') }}" class="pro-logo">
+            <div class="pro-logo-icon">
+                <i class="fas fa-parking"></i>
+            </div>
+            <div class="pro-logo-text">
+                <div class="pro-logo-title">Smart Parking</div>
+                <div class="pro-logo-subtitle">PARKING INTELLIGENT</div>
+            </div>
+        </a>
+        
+        {# Navigation Menu #}
+        <ul class="pro-nav-menu" id="proNavMenu">
+            <li>
+                <a href="{{ path('app_home') }}" class="pro-nav-link {{ app.request.get('_route') == 'app_home' ? 'active' : '' }}">
+                    <i class="fas fa-home"></i>
+                    Accueil
+                </a>
+            </li>
+            <li>
+                <a href="{{ path('app_parking_index') }}" class="pro-nav-link {{ app.request.get('_route') starts with 'app_parking' ? 'active' : '' }}">
+                    <i class="fas fa-map-marked-alt"></i>
+                    Parkings
+                </a>
+            </li>
+            {% if is_granted('ROLE_USER') %}
+                <li>
+                    <a href="{{ path('app_reservation_index') }}" class="pro-nav-link {{ app.request.get('_route') starts with 'app_reservation' ? 'active' : '' }}">
+                        <i class="fas fa-calendar-check"></i>
+                        Mes Réservations
+                    </a>
+                </li>
+            {% endif %}
+            
+            {# Mobile User Section #}
+            {% if is_granted('ROLE_USER') %}
+                <div class="pro-user-section mobile">
+                    <a href="{{ path('app_dashboard') }}" class="pro-btn pro-btn-ghost">
+                        <i class="fas fa-tachometer-alt"></i> Tableau de bord
+                    </a>
+                    <a href="{{ path('app_user_profile') }}" class="pro-btn pro-btn-ghost">
+                        <i class="fas fa-user"></i> Mon profil
+                    </a>
+                    <a href="{{ path('app_payment_index') }}" class="pro-btn pro-btn-ghost">
+                        <i class="fas fa-credit-card"></i> Paiements
+                    </a>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_admin_dashboard') }}" class="pro-btn pro-btn-ghost">
+                            <i class="fas fa-shield-alt"></i> Administration
+                        </a>
+                    {% endif %}
+                    <a href="{{ path('app_logout') }}" class="pro-btn pro-btn-ghost">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </div>
+            {% else %}
+                <div class="pro-user-section mobile">
+                    <a href="{{ path('app_login') }}" class="pro-btn pro-btn-ghost">
+                        <i class="fas fa-sign-in-alt"></i> Connexion
+                    </a>
+                    <a href="{{ path('app_register') }}" class="pro-btn pro-btn-primary">
+                        <i class="fas fa-user-plus"></i> Inscription
+                    </a>
+                </div>
+            {% endif %}
+        </ul>
+        
+        {# Desktop User Section #}
+        <div class="pro-user-section">
+            {% if is_granted('ROLE_USER') %}
+                <div class="pro-user-dropdown" id="proUserDropdown">
+                    <button class="pro-user-btn" onclick="toggleProDropdown()">
+                        <div class="pro-user-avatar">
+                            {{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}
+                        </div>
+                        <div class="pro-user-info">
+                            <div class="pro-user-name">{{ app.user.firstName }} {{ app.user.lastName }}</div>
+                            <div class="pro-user-role">Utilisateur</div>
+                        </div>
+                        <i class="fas fa-chevron-down pro-user-chevron"></i>
+                    </button>
+                    <div class="pro-dropdown-menu">
+                        <div class="pro-dropdown-header">
+                            <div class="pro-dropdown-user-name">{{ app.user.firstName }} {{ app.user.lastName }}</div>
+                            <div class="pro-dropdown-user-email">{{ app.user.email }}</div>
+                        </div>
+                        <a href="{{ path('app_dashboard') }}" class="pro-dropdown-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Tableau de bord
+                        </a>
+                        <a href="{{ path('app_user_profile') }}" class="pro-dropdown-item">
+                            <i class="fas fa-user"></i>
+                            Mon profil
+                        </a>
+                        <a href="{{ path('app_payment_index') }}" class="pro-dropdown-item">
+                            <i class="fas fa-credit-card"></i>
+                            Paiements
+                        </a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <div class="pro-dropdown-divider"></div>
+                            <a href="{{ path('app_admin_dashboard') }}" class="pro-dropdown-item">
+                                <i class="fas fa-shield-alt"></i>
+                                Administration
+                            </a>
+                        {% endif %}
+                        <div class="pro-dropdown-divider"></div>
+                        <a href="{{ path('app_logout') }}" class="pro-dropdown-item danger">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="pro-btn pro-btn-ghost">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Connexion
+                </a>
+                <a href="{{ path('app_register') }}" class="pro-btn pro-btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Inscription
+                </a>
+            {% endif %}
+        </div>
+        
+        {# Mobile Toggle #}
+        <button class="pro-mobile-toggle" id="proMobileToggle" onclick="toggleProMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</nav>
+
+<script>
+    // Toggle User Dropdown
+    function toggleProDropdown() {
+        const dropdown = document.getElementById('proUserDropdown');
+        dropdown.classList.toggle('active');
+    }
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('proUserDropdown');
+        if (dropdown && !dropdown.contains(event.target)) {
+            dropdown.classList.remove('active');
+        }
+    });
+    
+    // Toggle Mobile Menu
+    function toggleProMobileMenu() {
+        const menu = document.getElementById('proNavMenu');
+        const toggle = document.getElementById('proMobileToggle');
+        menu.classList.toggle('active');
+        toggle.classList.toggle('active');
+    }
+    
+    // Navbar Scroll Effect
+    let lastScroll = 0;
+    window.addEventListener('scroll', function() {
+        const navbar = document.getElementById('proNavbar');
+        const currentScroll = window.pageYOffset;
+        
+        if (currentScroll > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+        
+        lastScroll = currentScroll;
+    });
+</script>

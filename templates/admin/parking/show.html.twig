@@ -1,0 +1,561 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parking.name }} - Détails{% endblock %}
+
+{% block body %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div class="header-content">
+            <div>
+                <h1><i class="fas fa-parking"></i> {{ parking.name }}</h1>
+                <nav class="breadcrumb">
+                    <a href="{{ path('app_admin_dashboard') }}">Dashboard</a>
+                    <span>/</span>
+                    <a href="{{ path('app_admin_parking_index') }}">Parkings</a>
+                    <span>/</span>
+                    <span>{{ parking.name }}</span>
+                </nav>
+            </div>
+            <div class="header-actions">
+                <a href="{{ path('app_admin_parking_edit', {id: parking.id}) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+                <a href="{{ path('app_admin_parking_space_list', {parkingId: parking.id}) }}" class="btn btn-primary">
+                    <i class="fas fa-th"></i> Gérer les Places
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Flash -->
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Statistiques Rapides -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                <i class="fas fa-car"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ parking.availableSpaces }}</div>
+                <div class="stat-label">Places Disponibles</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-th"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ parking.totalSpaces }}</div>
+                <div class="stat-label">Total Places</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ occupancyRate|number_format(0) }}%</div>
+                <div class="stat-label">Taux d'Occupation</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <i class="fas fa-euro-sign"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ parking.hourlyRate }} €</div>
+                <div class="stat-label">Tarif Horaire</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <!-- Informations Générales -->
+        <div class="info-card">
+            <h2><i class="fas fa-info-circle"></i> Informations Générales</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Nom</span>
+                    <span class="info-value">{{ parking.name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Statut</span>
+                    <span class="info-value">
+                        {% if parking.isActive %}
+                            <span class="badge badge-success">
+                                <i class="fas fa-check"></i> Actif
+                            </span>
+                        {% else %}
+                            <span class="badge badge-danger">
+                                <i class="fas fa-times"></i> Inactif
+                            </span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item full-width">
+                    <span class="info-label">Description</span>
+                    <span class="info-value">{{ parking.description ?? 'Aucune description' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Propriétaire</span>
+                    <span class="info-value">{{ parking.owner.fullName }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email Propriétaire</span>
+                    <span class="info-value">{{ parking.owner.email }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Localisation -->
+        <div class="info-card">
+            <h2><i class="fas fa-map-marker-alt"></i> Localisation</h2>
+            <div class="info-grid">
+                <div class="info-item full-width">
+                    <span class="info-label">Adresse</span>
+                    <span class="info-value">{{ parking.address }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Ville</span>
+                    <span class="info-value">{{ parking.city }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Code Postal</span>
+                    <span class="info-value">{{ parking.postalCode }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Latitude</span>
+                    <span class="info-value">{{ parking.latitude }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Longitude</span>
+                    <span class="info-value">{{ parking.longitude }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Horaires et Tarifs -->
+        <div class="info-card">
+            <h2><i class="fas fa-clock"></i> Horaires et Tarifs</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Ouverture</span>
+                    <span class="info-value">{{ parking.openingTime|date('H:i') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Fermeture</span>
+                    <span class="info-value">{{ parking.closingTime|date('H:i') }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tarif Horaire</span>
+                    <span class="info-value price">{{ parking.hourlyRate }} €</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tarif Journalier</span>
+                    <span class="info-value price">{{ parking.dailyRate ?? 'N/A' }} {% if parking.dailyRate %}€{% endif %}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tarif Mensuel</span>
+                    <span class="info-value price">{{ parking.monthlyRate ?? 'N/A' }} {% if parking.monthlyRate %}€{% endif %}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Équipements -->
+        <div class="info-card">
+            <h2><i class="fas fa-cog"></i> Équipements et Services</h2>
+            <div class="amenities-grid">
+                <div class="amenity-item {% if parking.hasCamera %}active{% endif %}">
+                    <i class="fas fa-video"></i>
+                    <span>Vidéosurveillance</span>
+                </div>
+                <div class="amenity-item {% if parking.hasLighting %}active{% endif %}">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Éclairage</span>
+                </div>
+                <div class="amenity-item {% if parking.hasEVCharging %}active{% endif %}">
+                    <i class="fas fa-charging-station"></i>
+                    <span>Borne de Recharge</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-card">
+        <h2><i class="fas fa-tools"></i> Actions</h2>
+        <div class="action-buttons-grid">
+            <a href="{{ path('app_admin_parking_space_list', {parkingId: parking.id}) }}" class="action-btn primary">
+                <i class="fas fa-th"></i>
+                <div>
+                    <strong>Gérer les Places</strong>
+                    <small>Ajouter, modifier ou supprimer des places</small>
+                </div>
+            </a>
+            <a href="{{ path('app_admin_parking_edit', {id: parking.id}) }}" class="action-btn warning">
+                <i class="fas fa-edit"></i>
+                <div>
+                    <strong>Modifier le Parking</strong>
+                    <small>Mettre à jour les informations</small>
+                </div>
+            </a>
+            <form method="post" action="{{ path('app_admin_parking_deactivate', {id: parking.id}) }}" style="margin: 0;">
+                <button type="submit" class="action-btn {% if parking.isActive %}danger{% else %}success{% endif %}">
+                    <i class="fas fa-{% if parking.isActive %}ban{% else %}check{% endif %}"></i>
+                    <div>
+                        <strong>{% if parking.isActive %}Désactiver{% else %}Activer{% endif %} le Parking</strong>
+                        <small>{% if parking.isActive %}Rendre le parking indisponible{% else %}Rendre le parking disponible{% endif %}</small>
+                    </div>
+                </button>
+            </form>
+            <form method="post" action="{{ path('app_admin_parking_delete', {id: parking.id}) }}" 
+                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce parking ? Cette action est irréversible.');"
+                  style="margin: 0;">
+                <button type="submit" class="action-btn danger">
+                    <i class="fas fa-trash"></i>
+                    <div>
+                        <strong>Supprimer le Parking</strong>
+                        <small>Suppression définitive</small>
+                    </div>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.header-content h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+
+.breadcrumb a {
+    color: white;
+    text-decoration: none;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.info-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.info-card h2 {
+    color: #2d3748;
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-card h2 i {
+    color: #667eea;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: #718096;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    color: #2d3748;
+    font-weight: 500;
+    font-size: 1.05rem;
+}
+
+.price {
+    color: #667eea;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.badge-danger {
+    background: #fed7d7;
+    color: #742a2a;
+}
+
+.amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.amenity-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: 10px;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.amenity-item.active {
+    opacity: 1;
+    background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    border: 2px solid #667eea;
+}
+
+.amenity-item i {
+    font-size: 1.5rem;
+    color: #667eea;
+}
+
+.action-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.action-card h2 {
+    color: #2d3748;
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.action-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+    width: 100%;
+}
+
+.action-btn i {
+    font-size: 1.5rem;
+}
+
+.action-btn strong {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.action-btn small {
+    display: block;
+    opacity: 0.9;
+    font-size: 0.85rem;
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.action-btn.warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.action-btn.success {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+}
+
+.action-btn.danger {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.alert {
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.alert-success {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+@media (max-width: 768px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}
